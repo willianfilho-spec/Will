@@ -1,6 +1,6 @@
 # Projetos
 
-Atualizado em: 2026-11-25
+Atualizado em: 2026-11-30
 Um bloco por projeto: objetivo, local, estado, próximos passos. Estado vem de evidência (commit, teste, README); quando não houver, dizer "não verificado".
 
 ## Folha Clara (editor de PDF no navegador)
@@ -32,3 +32,4 @@ Um bloco por projeto: objetivo, local, estado, próximos passos. Estado vem de e
 - [2026-11-25] Base 2026-11-25.7: o Manual do Coordenador 2026 na base passou a ser a versão final revisada (PPTX, 75 slides), no lugar do PDF — origem: arquivo enviado pelo usuário; confiança: alta
 - [2026-11-25] Regra de conteúdo: o Manual do Coordenador SIGAA 2026 é a única referência para o Portal da Coordenação; o guia de 2023 saiu da base. Fontes secundárias entram como "material de apoio", com nota de conferência quando a citação não bate com a norma — origem: pedido do usuário; confiança: alta
 - [2026-11-25] Calendário 2027 entrou como minuta sem número; substituir quando a resolução for publicada — origem: arquivo enviado; confiança: alta
+- [2026-11-30] Camada de precisão normativa no `index.html`: resumo da verificação no topo (6 estados), "Fundamentação normativa" só com texto de ato, rótulos de vigência com data de corte da base, ordem hierárquica dos trechos, citação formal, próximos passos e aviso orientativo/não vinculante; ressalva de vigência nos documentos. Testes em `assistente-dioac/testes/verificar-normativo.cjs` (23/23 com rede bloqueada). Prompt de sistema para uso com modelo em `assistente-dioac/PROMPT-consulta-normativa.md`; relatório em `docs/assistente-dioac/` — origem: esta sessão; confiança: alta
