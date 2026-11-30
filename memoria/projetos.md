@@ -1,6 +1,6 @@
 # Projetos
 
-Atualizado em: 2026-11-25
+Atualizado em: 2026-11-30
 Um bloco por projeto: objetivo, local, estado, próximos passos. Estado vem de evidência (commit, teste, README); quando não houver, dizer "não verificado".
 
 ## Folha Clara (editor de PDF no navegador)
@@ -32,3 +32,4 @@ Um bloco por projeto: objetivo, local, estado, próximos passos. Estado vem de e
 - [2026-11-25] Base 2026-11-25.7: o Manual do Coordenador 2026 na base passou a ser a versão final revisada (PPTX, 75 slides), no lugar do PDF — origem: arquivo enviado pelo usuário; confiança: alta
 - [2026-11-25] Regra de conteúdo: o Manual do Coordenador SIGAA 2026 é a única referência para o Portal da Coordenação; o guia de 2023 saiu da base. Fontes secundárias entram como "material de apoio", com nota de conferência quando a citação não bate com a norma — origem: pedido do usuário; confiança: alta
 - [2026-11-25] Calendário 2027 entrou como minuta sem número; substituir quando a resolução for publicada — origem: arquivo enviado; confiança: alta
+- [2026-11-30] Versão 4: aba "Acervo de normas" (`acervo.js`) inspirada nas funções públicas do GEDWeb — catálogo com situação, filtros, pesquisa no texto integral, ficha com histórico/relações, comparação de redações, biblioteca pessoal e anotações (localStorage), alertas de mudança da base, CSV e impressão da ficha. 30/30 testes do acervo e 59/59 da suíte v3 (pasta e arquivo único), rede bloqueada. `assistente-dioac/index.html` atualizado no branch; zip v4 entregue ao usuário. Site do GEDWeb não pôde ser lido (rede bloqueada); funções tiradas de manuais públicos de bibliotecas e artigos da fabricante — origem: esta sessão; confiança: alta

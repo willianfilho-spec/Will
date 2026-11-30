@@ -494,6 +494,103 @@ input.sr-only:focus-visible+.selected-files,#baseFiles:focus-visible~.selected-f
   #viewDoc .view-scroll{height:auto}
 }
 
+/* ---------- Acervo de normas (v4) ---------- */
+.ac-inner{width:min(100%,960px)}
+.status-chip.nao-verificada{background:#f4f1f2;color:var(--muted);border-color:var(--line-2)}
+.status-chip.ausente{background:#fff;color:var(--bad);border-color:var(--bad-line);border-style:dashed}
+.ac-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:0 0 16px}
+.ac-kpi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);text-align:left;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
+.ac-kpi b{font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ac-kpi span{font-size:12px;color:var(--muted);line-height:1.3}
+.ac-kpi:hover{border-color:var(--line-2);background:var(--sunk)}
+.ac-kpi.on{border-color:var(--wine);background:var(--wine-soft)}
+.ac-kpi.vigente b{color:var(--ok)}.ac-kpi.alterada b{color:var(--warn)}.ac-kpi.minuta b,.ac-kpi.ausente b{color:var(--bad)}.ac-kpi.procedimento b{color:var(--info)}
+.ac-nov{margin:0 0 16px}
+.ac-nov ul{margin:6px 0 6px 18px;padding:0}
+.ac-nov .link-btn{font-size:13px}
+.ac-tools{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--paper);margin:0 0 16px}
+.ac-search{display:flex;flex-direction:column;gap:6px}
+.ac-search input,.ac-texto-tools input{width:100%;height:40px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--paper);font-size:15px}
+.ac-modo{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink-2)}
+.ac-modo label,.ac-check{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ac-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.ac-sel{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);min-width:0}
+.ac-sel select,.ac-texto-tools select{height:34px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--paper);padding:0 8px;font-size:13px;max-width:100%}
+.ac-check{font-size:13px;height:34px}
+.ac-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.ac-total{font-size:12px;color:var(--muted);margin:0 0 8px}
+.ac-vazio{color:var(--muted);font-size:14px}
+.ac-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ac-item{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;padding:12px 14px 12px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.ac-item-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ac-tipo{font-size:12px;color:var(--muted)}
+.ac-titulo{display:block;border:0;background:transparent;padding:4px 0 0;text-align:left;font-size:15px;font-weight:600;color:var(--ink);line-height:1.35}
+.ac-titulo:hover{color:var(--wine);text-decoration:underline;text-underline-offset:3px}
+.ac-meta{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.ac-assunto{margin:4px 0 0;font-size:13px;color:var(--ink-2)}
+.ac-hits{margin:6px 0 4px;font-size:12px;font-weight:600;color:var(--wine-2)}
+.ac-snip{display:block;width:100%;text-align:left;border:0;border-left:2px solid var(--line-2);background:var(--sunk);padding:6px 10px;margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2);border-radius:0 var(--r-sm) var(--r-sm) 0}
+.ac-snip span{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.ac-snip:hover{border-left-color:var(--wine)}
+mark{background:#f6e2a8;color:inherit;border-radius:2px;padding:0 1px}
+.ac-star{width:32px;height:32px;border:0;background:transparent;font-size:19px;line-height:1;color:#b38a43;border-radius:var(--r-sm)}
+.ac-star:hover{background:var(--warn-bg)}
+.ac-star.big{width:auto;height:36px;padding:0 10px;border:1px solid var(--line-2);font-size:18px}
+.ac-atencao{margin:24px 0 0;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:10px 14px}
+.ac-atencao summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ink-2)}
+.ac-atencao .alert-list{margin:10px 0 0}
+.ac-voltar{font-size:13px;margin:0 0 12px}
+.ac-ficha-head h1{font-size:24px;line-height:1.25;letter-spacing:-.015em;margin:8px 0 4px}
+.ac-ementa{margin:0 0 12px;color:var(--ink-2);font-size:15px}
+.ac-dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0 0 14px;font-size:13px}
+.ac-dl dt{color:var(--muted)}.ac-dl dd{margin:0;color:var(--ink-2)}
+.ac-ficha-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ac-msg{font-size:12px;color:var(--ok)}
+.ac-sec{margin:24px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
+.ac-sec h2{font-size:16px;margin:0 0 10px}
+.ac-sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px}
+.ac-nota{font-size:12px;color:var(--muted);margin:8px 0 0}
+.ac-timeline{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--wine-line)}
+.ac-timeline li{position:relative;padding:0 0 10px 6px;font-size:14px}
+.ac-timeline li::before{content:"";position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--wine)}
+.ac-timeline time{display:block;font-size:12px;font-weight:600;color:var(--wine-2);font-variant-numeric:tabular-nums}
+.ac-rel{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.ac-rel li>span{display:inline-block;min-width:150px;font-size:12px;color:var(--muted)}
+.ac-rel .link-btn{font-size:14px}
+.ac-cmp{margin:0 0 14px}
+.ac-cmp-head{font-size:13px;margin:0 0 8px;color:var(--ink-2)}
+.ac-cmp-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ac-cmp-cols>div{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--paper)}
+.ac-cmp-cols p{margin:0;font-size:14px;line-height:1.6}
+del{background:var(--bad-bg);color:var(--bad);text-decoration:line-through}
+ins{background:var(--ok-bg);color:var(--ok);text-decoration:underline;text-underline-offset:3px}
+#acNota{width:100%;border:1px solid var(--line-2);border-radius:var(--r);padding:8px 10px;font-size:14px;resize:vertical}
+.ac-texto-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.ac-texto-tools input{flex:1 1 240px;height:36px;font-size:14px}
+.ac-texto-tools .ac-total{margin:0}
+.ac-texto{display:flex;flex-direction:column;gap:8px}
+.ac-bloco{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:10px 14px}
+.ac-bloco header{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted);margin:0 0 4px}
+.ac-bloco.alt{border-color:var(--warn-line);background:var(--warn-bg)}
+.ac-bloco.alt header b{color:var(--warn)}
+.ac-bloco.foco{box-shadow:0 0 0 2px var(--gold)}
+.ac-bloco-txt{white-space:pre-wrap;font-size:14px;line-height:1.6;color:var(--ink-2)}
+.alert-item.apoio{border-color:#b9a27a;background:#f6f3ee;color:#5c4d33;margin:0 0 10px}
+.source-item[role="button"]{cursor:pointer;border-radius:var(--r-sm)}
+.source-item[role="button"]:hover{background:rgba(255,255,255,.07)}
+#printRoot .ac-print{font-family:'Doc Serif',Georgia,serif;color:#000;font-size:10.5pt}
+#printRoot .ac-print-top{font-size:8.5pt;color:#555;border-bottom:1px solid #999;padding-bottom:4pt;margin:0 0 10pt}
+#printRoot .ac-sec{break-inside:auto}
+#printRoot .ac-bloco{break-inside:avoid;border-color:#bbb}
+@media(max-width:720px){
+  .ac-cmp-cols{grid-template-columns:1fr}
+  .ac-dl{grid-template-columns:1fr}
+  .ac-dl dt{margin-top:6px}
+  .ac-rel li>span{display:block;min-width:0}
+  .ac-filtros .ac-sel{flex:1 1 140px}
+  .ac-filtros select{width:100%}
+}
+
 </style>
   <style>
 /* IBM Plex Serif (SIL Open Font License 1.1, ver LICENSE-IBMPlex-OFL.txt), embutida para funcionar em file:// sem rede. */
@@ -531,6 +628,7 @@ input.sr-only:focus-visible+.selected-files,#baseFiles:focus-visible~.selected-f
         <button type="button" class="view-tab" role="tab" data-view="consulta" aria-controls="viewConsulta">Consulta</button>
         <button type="button" class="view-tab" role="tab" data-view="caso" aria-controls="viewCaso">Análise de caso</button>
         <button type="button" class="view-tab" role="tab" data-view="documento" aria-controls="viewDoc">Documento</button>
+        <button type="button" class="view-tab" role="tab" data-view="acervo" aria-controls="viewAcervo">Acervo de normas</button>
       </nav>
       <section class="workspace" id="viewConsulta" role="tabpanel" aria-label="Consulta">
         <div class="conversation" id="conversation" aria-live="polite" aria-relevant="additions text">
@@ -550,6 +648,7 @@ input.sr-only:focus-visible+.selected-files,#baseFiles:focus-visible~.selected-f
       </section>
       <section class="view" id="viewCaso" role="tabpanel" aria-label="Análise de caso" hidden></section>
       <section class="view" id="viewDoc" role="tabpanel" aria-label="Documento" hidden></section>
+      <section class="view" id="viewAcervo" role="tabpanel" aria-label="Acervo de normas" hidden></section>
     </main>
   </div>
   <dialog class="base-dialog" id="baseDialog" aria-labelledby="baseDialogTitle">
@@ -3169,15 +3268,552 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
 </script>
   <script>
-/* Alterna entre Consulta, Análise de caso e Documento. */
+/* Assistente DIOAC — Acervo de normas (v4).
+   Catálogo dos atos e documentos da base, com situação, histórico, relações entre atos,
+   comparação de redações, pesquisa no texto integral, biblioteca pessoal e alertas de mudança.
+   Roda no navegador, sem rede. Lê window.DIOAC_KNOWLEDGE e window.DIOAC_BASE_INFO.
+   O que fica no navegador (localStorage): favoritos, anotações pessoais e o retrato da base
+   na última visita. Nada disso é enviado. Se o armazenamento estiver bloqueado, o acervo
+   funciona do mesmo jeito, só sem lembrar essas escolhas. */
 (function () {
   "use strict";
-  const VIEWS = { consulta: "viewConsulta", caso: "viewCaso", documento: "viewDoc" };
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const norm = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const fmt = (iso) => { const p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(iso || ""); };
+  const data = () => (Array.isArray(window.DIOAC_KNOWLEDGE) ? window.DIOAC_KNOWLEDGE : []);
+  const info = () => window.DIOAC_BASE_INFO || {};
+
+  /* ---------- armazenamento local (tolerante a bloqueio) ---------- */
+  const K = { fav: "dioac.acervo.favoritos", notas: "dioac.acervo.notas", visto: "dioac.acervo.visto" };
+  function ler(k, padrao) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; } }
+  function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  let favoritos = new Set(ler(K.fav, []));
+  let notas = ler(K.notas, {});
+  const salvarFav = () => gravar(K.fav, [...favoritos]);
+
+  /* ---------- 1. catálogo ---------- */
+  const TIPOS = { norma: "Ato normativo", procedimento: "Manual ou roteiro", apoio: "Material de apoio", ausente: "Citado, fora da base", importado: "Importado nesta sessão" };
+  // palavras que ligam divergências e lacunas a um item (além dos números do título)
+  const CHAVES_EXTRA = {
+    "Calendario_Academico_UFMA_2027_minuta_v1.0.pdf": ["calendario 2027", "2027.2"],
+    "Manual_do_Coordenador_SIGAA_2026_final.pptx": ["manual do coordenador"],
+    "Guia_de_Aplicacao_e_Consulta_do_Acervo_UFMA.md": ["guia de aplicacao"],
+    "desdobramentos-operacionais-sigaa.md": ["roteiro de desdobramentos"],
+    "Resolução 1892.pdf": ["art. 145"],
+  };
+
+  function numeros(titulo) {
+    return (String(titulo).match(/\d[\d.]*\d|\d/g) || []).map((n) => n.replace(/\./g, "")).filter((n) => n.length >= 3 && !/^20\d\d$/.test(n));
+  }
+  function anoDe(m) {
+    const d = String(m.data || "");
+    if (/^\d{4}/.test(d)) return +d.slice(0, 4);
+    const t = String(m.titulo || "").match(/\/(\d{4})|\b(20\d\d)\b/);
+    return t ? +(t[1] || t[2]) : null;
+  }
+  function situacao(src, m, I) {
+    const v = String(m.vigencia || "");
+    if (/minuta/i.test(m.titulo || "") || /^minuta/i.test(v)) return { rotulo: "Minuta (não publicada)", classe: "minuta", ordem: 3 };
+    if (m.tipo === "norma") {
+      if ((I.amendments || []).some((a) => a.alvoNorma && a.alvoNorma === m.norma && !/apoio/.test(m.tipo))) return { rotulo: "Vigente, com alteração", classe: "alterada", ordem: 1 };
+      if (/^vigente/i.test(v)) return { rotulo: "Vigente", classe: "vigente", ordem: 0 };
+      return { rotulo: "Vigência não verificada", classe: "nao-verificada", ordem: 2 };
+    }
+    if (m.tipo === "procedimento") return { rotulo: "Orientação operacional", classe: "procedimento", ordem: 4 };
+    if (m.tipo === "apoio") return { rotulo: "Material de apoio", classe: "apoio", ordem: 5 };
+    return { rotulo: "Não classificado", classe: "nao-verificada", ordem: 6 };
+  }
+
+  function montarCatalogo() {
+    const I = info(), sm = I.sourceMeta || {}, D = data();
+    const cont = new Map(), pags = new Map();
+    D.forEach((d) => { cont.set(d.source, (cont.get(d.source) || 0) + 1); if (d.page) { const s = pags.get(d.source) || new Set(); s.add(d.page); pags.set(d.source, s); } });
+    const nomes = [...new Set([...(I.sourceFiles || []), ...cont.keys()])];
+    const falha = (n) => (I.failedFiles || []).find((x) => (x.file || x) === n);
+    const semTexto = (n) => (I.noTextFiles || []).find((x) => (x.file || x) === n);
+    const itens = nomes.map((src) => {
+      const m = sm[src] || {};
+      const tipo = m.tipo || (cont.get(src) ? "importado" : "apoio");
+      const sit = sm[src] ? situacao(src, m, I) : { rotulo: "Não classificado (importado)", classe: "nao-verificada", ordem: 6 };
+      const it = {
+        id: src, fonte: src, titulo: m.titulo || src, tipo, orgao: m.orgao || "", data: m.data || "", ano: anoDe(m), assunto: m.assunto || "",
+        vigencia: m.vigencia || "", escopo: m.escopo || "", norma: m.norma || "", derivadoDe: m.derivadoDe || "",
+        situacao: sit, trechos: cont.get(src) || 0, paginas: pags.get(src) ? pags.get(src).size : 0,
+        relacoes: [], historico: [], atencao: [], hash: (I.sourceHashes || {})[src] || "",
+      };
+      const f = falha(src), st = semTexto(src);
+      if (f) it.atencao.push({ classe: "ausente", titulo: "Arquivo sem leitura", texto: "Erro ao ler o arquivo (" + (f.reason || "motivo não registrado") + "). Substitua por uma cópia íntegra." });
+      if (st) it.atencao.push({ classe: "ausente", titulo: "Sem texto pesquisável", texto: (st.pagesWithoutText || "Várias") + " páginas digitalizadas sem camada de texto. Precisa de OCR antes de entrar na pesquisa." });
+      if (it.data) it.historico.push({ data: /^\d{4}-\d\d-\d\d$/.test(it.data) ? it.data : it.data + "", evento: tipo === "norma" ? "Data do ato" : "Data do documento" });
+      return it;
+    });
+    const porFonte = new Map(itens.map((i) => [i.fonte, i]));
+    const porTitulo = (t) => itens.find((i) => norm(i.titulo).startsWith(norm(t)) && i.tipo === "norma");
+    const porNorma = (k) => itens.find((i) => i.norma === k && i.tipo === "norma");
+
+    // alterações conhecidas
+    (I.amendments || []).forEach((a) => {
+      const alvo = porNorma(a.alvoNorma), autor = porTitulo(a.por) || porFonte.get(a.fonte);
+      const disp = "art. " + a.artigo + (a.paragrafo ? ", " + a.paragrafo : "");
+      if (alvo) {
+        alvo.relacoes.push({ tipo: "Alterada por", alvo: autor ? autor.id : null, rotulo: a.por, detalhe: disp });
+        alvo.historico.push({ data: a.vigenciaInicio || a.data, evento: "Alteração do " + disp + " pela " + a.por + (a.vigenciaInicio ? " (vigência a partir de " + fmt(a.vigenciaInicio) + ")" : "") });
+        alvo.alteracoes = (alvo.alteracoes || []).concat([a]);
+      }
+      if (autor) {
+        autor.relacoes.push({ tipo: "Altera", alvo: alvo ? alvo.id : null, rotulo: alvo ? alvo.titulo : a.alvoNorma, detalhe: disp });
+        if (a.publicacao) autor.historico.push({ data: a.vigenciaInicio || a.data, evento: "Publicação: " + a.publicacao });
+        autor.alteracoes = (autor.alteracoes || []).concat([a]);
+      }
+    });
+    // revogações e versões derivadas (lidas da nota de vigência registrada)
+    itens.forEach((it) => {
+      const v = it.vigencia;
+      let m = v.match(/\brevoga(?:ria)?\s+a\s+(Res\.\s*[\d.]+\/\d{4})/i);
+      if (m) {
+        const condicional = /revogaria/i.test(m[0]);
+        const alvo = porTitulo(m[1]);
+        it.relacoes.push({ tipo: condicional ? "Revogaria, se publicada" : "Revoga", alvo: alvo ? alvo.id : null, rotulo: m[1] + (alvo ? "" : " (fora da base)") });
+        if (alvo) alvo.relacoes.push({ tipo: condicional ? "Seria revogada por" : "Revogada por", alvo: it.id, rotulo: it.titulo });
+      }
+      if (it.derivadoDe && porFonte.get(it.derivadoDe)) {
+        const o = porFonte.get(it.derivadoDe);
+        it.relacoes.push({ tipo: "Versão derivada de", alvo: o.id, rotulo: o.titulo });
+        o.relacoes.push({ tipo: "Tem versão derivada", alvo: it.id, rotulo: it.titulo });
+      }
+    });
+    // atos citados que não estão na base
+    (I.citedMissing || []).forEach((c, k) => {
+      const it = {
+        id: "ausente:" + k, fonte: "", titulo: c.ato, tipo: "ausente", orgao: (c.ato.match(/-(CONSEPE|CONSUN|CONSAD|PROEN|DIOAC\/PROEN)\b/) || [])[1] || "",
+        data: "", ano: (c.ato.match(/\/(\d{4})/) || [])[1] ? +(c.ato.match(/\/(\d{4})/)[1]) : null, assunto: "", vigencia: "Texto não está na base. Não é possível conferir redação nem vigência por aqui.",
+        situacao: { rotulo: "Fora da base", classe: "ausente", ordem: 7 }, trechos: 0, paginas: 0, relacoes: [], historico: [], atencao: [], citacoes: c.citacoes || 0,
+      };
+      (c.em || []).forEach((src) => {
+        const o = porFonte.get(src);
+        it.relacoes.push({ tipo: "Citado em", alvo: o ? o.id : null, rotulo: o ? o.titulo : src });
+        if (o) o.relacoes.push({ tipo: "Cita ato fora da base", alvo: it.id, rotulo: c.ato });
+      });
+      itens.push(it);
+    });
+    // divergências e lacunas ligadas a cada item
+    itens.forEach((it) => {
+      const chaves = numeros(it.titulo).concat(CHAVES_EXTRA[it.fonte] || []);
+      (I.divergences || []).forEach((d) => {
+        const alvoTxt = norm(d.ato + " " + d.nota).replace(/(\d)\.(\d)/g, "$1$2");
+        if (chaves.some((c) => alvoTxt.includes(norm(c)))) it.atencao.push({ classe: "divergencia", titulo: "Divergência: " + d.ato, texto: d.nota });
+      });
+    });
+    return itens;
+  }
+
+  /* ---------- 2. texto integral ---------- */
+  function trechosDe(src) { return data().filter((d) => d.source === src); }
+  function semSobreposicao(lista) {
+    // os trechos podem repetir o fim do anterior; corta a repetição para a leitura corrida
+    let ant = "";
+    return lista.map((d) => {
+      let t = String(d.text || "").replace(/^Resolução 1892-CONSEPE — Art\. \d+\s*\n(?:Fonte:[^\n]*\n)?\s*/, "");
+      let ov = 0;
+      for (let k = Math.min(400, t.length, ant.length); k > 30; k--) if (ant.endsWith(t.slice(0, k))) { ov = k; break; }
+      ant = t;
+      return { d, texto: ov ? t.slice(ov).replace(/^\s+/, "") : t };
+    });
+  }
+  function termos(q) { return norm(q).split(/\s+/).map((t) => t.replace(/[^\w§º°.-]/g, "")).filter((t) => t.length > 1); }
+  function marcar(texto, ts) {
+    // destaca ignorando acentos: normaliza caractere a caractere e guarda a posição original
+    const orig = String(texto == null ? "" : texto);
+    if (!ts.length) return esc(orig);
+    let base = "";
+    const pos = [];
+    for (let k = 0; k < orig.length; k++) { const n = norm(orig[k]); for (let j = 0; j < n.length; j++) { base += n[j]; pos.push(k); } }
+    const marcas = [];
+    ts.forEach((t) => { let i = base.indexOf(t); while (i >= 0) { marcas.push([pos[i], pos[i + t.length - 1] + 1]); i = base.indexOf(t, i + t.length); } });
+    if (!marcas.length) return esc(orig);
+    marcas.sort((a, b) => a[0] - b[0]);
+    let out = "", p = 0;
+    marcas.forEach(([a, b]) => { if (a < p) return; out += esc(orig.slice(p, a)) + "<mark>" + esc(orig.slice(a, b)) + "</mark>"; p = b; });
+    return out + esc(orig.slice(p));
+  }
+  function trechoCurto(texto, ts) {
+    const n = norm(texto);
+    let i = -1;
+    for (const t of ts) { i = n.indexOf(t); if (i >= 0) break; }
+    const ini = Math.max(0, i - 90), fim = Math.min(texto.length, (i < 0 ? 0 : i) + 200);
+    return (ini > 0 ? "…" : "") + texto.slice(ini, fim).replace(/\s+/g, " ") + (fim < texto.length ? "…" : "");
+  }
+  function pesquisaIntegral(q) {
+    const ts = termos(q);
+    if (!ts.length) return new Map();
+    const res = new Map();
+    data().forEach((d) => {
+      const n = norm(d.text + " " + (d.section || ""));
+      if (!ts.every((t) => n.includes(t))) return;
+      const r = res.get(d.source) || { total: 0, trechos: [] };
+      r.total += ts.reduce((s, t) => s + (n.split(t).length - 1), 0);
+      r.trechos.push(d);
+      res.set(d.source, r);
+    });
+    return res;
+  }
+
+  /* ---------- 3. comparação de redações (palavra a palavra) ---------- */
+  function diffPalavras(a, b) {
+    const A = String(a).split(/(\s+)/).filter((x) => x.length), B = String(b).split(/(\s+)/).filter((x) => x.length);
+    const n = A.length, m = B.length;
+    const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    let i = 0, j = 0, ea = "", eb = "";
+    while (i < n && j < m) {
+      if (A[i] === B[j]) { ea += esc(A[i]); eb += esc(B[j]); i++; j++; }
+      else if (L[i + 1][j] >= L[i][j + 1]) { ea += "<del>" + esc(A[i]) + "</del>"; i++; }
+      else { eb += "<ins>" + esc(B[j]) + "</ins>"; j++; }
+    }
+    while (i < n) ea += "<del>" + esc(A[i++]) + "</del>";
+    while (j < m) eb += "<ins>" + esc(B[j++]) + "</ins>";
+    return { antes: ea.replace(/<\/del>(\s*)<del>/g, "$1"), depois: eb.replace(/<\/ins>(\s*)<ins>/g, "$1") };
+  }
+
+  /* ---------- 4. alertas de mudança desde a última visita ---------- */
+  function retrato(itens) {
+    const r = { versao: info().version || "", quando: new Date().toISOString().slice(0, 10), fontes: {} };
+    itens.filter((i) => i.fonte).forEach((i) => { r.fontes[i.fonte] = { h: i.hash, t: i.trechos, s: i.situacao.rotulo }; });
+    return r;
+  }
+  function novidades(itens) {
+    const ant = ler(K.visto, null);
+    if (!ant || !ant.fontes) return { primeira: true, lista: [] };
+    const atual = retrato(itens).fontes, lista = [];
+    Object.keys(atual).forEach((f) => {
+      const a = ant.fontes[f], b = atual[f], it = itens.find((i) => i.fonte === f);
+      if (!a) lista.push({ id: f, titulo: it.titulo, o: "Documento novo na base" });
+      else if ((a.h && b.h && a.h !== b.h) || a.t !== b.t) lista.push({ id: f, titulo: it.titulo, o: "Conteúdo atualizado (" + a.t + " → " + b.t + " trechos)" });
+      if (a && a.s !== b.s) lista.push({ id: f, titulo: it.titulo, o: "Situação mudou: " + a.s + " → " + b.s });
+    });
+    Object.keys(ant.fontes).forEach((f) => { if (!atual[f]) lista.push({ id: null, titulo: f, o: "Saiu da base" }); });
+    return { primeira: false, desde: ant.quando, versaoAnt: ant.versao, lista };
+  }
+
+  /* ---------- 5. interface ---------- */
+  let host = null, itens = [], estado = { q: "", modo: "titulo", tipo: "", sit: "", orgao: "", ano: "", fav: false, ordem: "situacao" }, aberto = null;
+
+  function chip(sit) { return '<span class="status-chip ' + esc(sit.classe) + '">' + esc(sit.rotulo) + "</span>"; }
+  function estrela(id) {
+    const on = favoritos.has(id);
+    return '<button type="button" class="ac-star" data-fav="' + esc(id) + '" aria-pressed="' + on + '" title="' + (on ? "Tirar da minha biblioteca" : "Guardar na minha biblioteca") + '" aria-label="' + (on ? "Tirar da minha biblioteca" : "Guardar na minha biblioteca") + '">' + (on ? "★" : "☆") + "</button>";
+  }
+
+  function montar() {
+    host = document.getElementById("viewAcervo");
+    if (!host) return;
+    itens = montarCatalogo();
+    if (!host.dataset.ok) {
+      host.dataset.ok = "1";
+      host.innerHTML = '<div class="view-scroll" id="acScroll"><div class="view-inner ac-inner" id="acInner"></div></div>';
+      host.addEventListener("click", clique);
+      host.addEventListener("input", entrada);
+      host.addEventListener("change", entrada);
+    }
+    if (aberto && itens.some((i) => i.id === aberto.id)) ficha(aberto.id, aberto.foco); else lista();
+  }
+
+  function contagem() {
+    const c = {};
+    itens.forEach((i) => { c[i.situacao.classe] = (c[i.situacao.classe] || 0) + 1; });
+    return c;
+  }
+
+  function lista() {
+    aberto = null;
+    const inner = $("#acInner", host);
+    const c = contagem(), nv = novidades(itens);
+    const orgaos = [...new Set(itens.map((i) => i.orgao).filter(Boolean))].sort();
+    const anos = [...new Set(itens.map((i) => i.ano).filter(Boolean))].sort((a, b) => b - a);
+    const cards = [["vigente", "Vigentes"], ["alterada", "Com alteração"], ["nao-verificada", "Vigência não verificada"], ["minuta", "Minutas"], ["procedimento", "Manuais e roteiros"], ["apoio", "Material de apoio"], ["ausente", "Citados, fora da base"]];
+    const I = info();
+    inner.innerHTML =
+      '<header class="view-head"><h1>Acervo de normas</h1><p>Todos os atos e documentos da base, com situação, histórico de alterações, relações entre atos e o texto integral. Base ' + esc(I.version || "") + ". A situação é a registrada na base: confirme no ato oficial antes de decidir.</p></header>" +
+      '<div class="ac-kpis" role="group" aria-label="Situação do acervo">' +
+      cards.map(([k, r]) => '<button type="button" class="ac-kpi ' + k + (estado.sit === k ? " on" : "") + '" data-sit="' + k + '" aria-pressed="' + (estado.sit === k) + '"><b>' + (c[k] || 0) + "</b><span>" + r + "</span></button>").join("") +
+      "</div>" +
+      blocoNovidades(nv) +
+      '<div class="ac-tools">' +
+      '<div class="ac-search"><label class="sr-only" for="acQ">Pesquisar no acervo</label><input id="acQ" type="search" placeholder="' + (estado.modo === "texto" ? "Pesquisar no texto integral (ex.: trancamento, GRU, plano de estudos)" : "Pesquisar por número, título, órgão ou assunto") + '" value="' + esc(estado.q) + '" autocomplete="off">' +
+      '<div class="ac-modo" role="radiogroup" aria-label="Onde pesquisar"><label><input type="radio" name="acModo" value="titulo"' + (estado.modo === "titulo" ? " checked" : "") + '> Título e ementa</label><label><input type="radio" name="acModo" value="texto"' + (estado.modo === "texto" ? " checked" : "") + "> Texto integral</label></div></div>" +
+      '<div class="ac-filtros">' +
+      sel("acTipo", "Tipo", [["", "Todos os tipos"]].concat(Object.entries(TIPOS)), estado.tipo) +
+      sel("acSit", "Situação", [["", "Todas as situações"]].concat(cards), estado.sit) +
+      sel("acOrgao", "Órgão", [["", "Todos os órgãos"]].concat(orgaos.map((o) => [o, o])), estado.orgao) +
+      sel("acAno", "Ano", [["", "Todos os anos"]].concat(anos.map((a) => [String(a), String(a)])), estado.ano) +
+      sel("acOrdem", "Ordenar", [["situacao", "Por situação"], ["recente", "Mais recentes"], ["titulo", "Por título"], ["trechos", "Mais extensos"]], estado.ordem) +
+      '<label class="ac-check"><input type="checkbox" id="acFav"' + (estado.fav ? " checked" : "") + "> Minha biblioteca (" + favoritos.size + ")</label>" +
+      "</div>" +
+      '<div class="ac-acoes"><button type="button" class="secondary-action" data-acao="limpar">Limpar filtros</button><button type="button" class="secondary-action" data-acao="csv">Exportar lista (CSV)</button></div>' +
+      "</div>" +
+      '<div id="acLista" aria-live="polite"></div>' +
+      blocoAtencaoGeral();
+    resultados();
+  }
+  function sel(id, rot, ops, val) {
+    return '<label class="ac-sel" for="' + id + '"><span>' + rot + '</span><select id="' + id + '">' + ops.map(([v, r]) => '<option value="' + esc(v) + '"' + (String(v) === String(val) ? " selected" : "") + ">" + esc(r) + "</option>").join("") + "</select></label>";
+  }
+  function blocoNovidades(nv) {
+    if (nv.primeira) return '<div class="alert-item info ac-nov"><b>Alertas de atualização</b><p>Ao marcar o acervo como visto, o assistente guarda neste navegador um retrato da base. Quando a base for atualizada, aparecem aqui os documentos novos, alterados ou retirados, com destaque para os da sua biblioteca.</p><button type="button" class="link-btn" data-acao="visto">Marcar acervo como visto</button></div>';
+    if (!nv.lista.length) return '<div class="alert-item regra ac-nov"><b>Nenhuma mudança na base</b><p>Desde ' + esc(fmt(nv.desde)) + " (base " + esc(nv.versaoAnt || "?") + ").</p></div>";
+    return '<div class="alert-item ac-nov"><b>' + nv.lista.length + " mudança(s) na base desde " + esc(fmt(nv.desde)) + "</b><ul>" +
+      nv.lista.map((x) => "<li>" + (x.id && favoritos.has(x.id) ? "★ " : "") + (x.id ? '<button type="button" class="link-btn" data-abrir="' + esc(x.id) + '">' + esc(x.titulo) + "</button>" : esc(x.titulo)) + " — " + esc(x.o) + "</li>").join("") +
+      '</ul><button type="button" class="link-btn" data-acao="visto">Marcar como visto</button></div>';
+  }
+  function blocoAtencaoGeral() {
+    const I = info();
+    const div = (I.divergences || []).length, lac = (I.gaps || []).length, aus = (I.citedMissing || []).length;
+    return '<details class="ac-atencao"><summary>Pontos de atenção do acervo (' + (div + lac) + " divergências e lacunas · " + aus + " atos citados fora da base)</summary>" +
+      '<div class="alert-list">' +
+      (I.divergences || []).map((d) => '<div class="alert-item divergencia"><b>' + esc(d.ato) + "</b><p>" + esc(d.nota) + "</p></div>").join("") +
+      (I.gaps || []).map((g) => '<div class="alert-item cobertura"><b>Lacuna: ' + esc(g.arquivo) + "</b><p>" + esc(g.problema) + "</p></div>").join("") +
+      "</div></details>";
+  }
+
+  function filtrados() {
+    const ts = termos(estado.q);
+    let hitsTexto = null;
+    if (estado.modo === "texto" && ts.length) hitsTexto = pesquisaIntegral(estado.q);
+    let l = itens.filter((i) =>
+      (!estado.tipo || i.tipo === estado.tipo) && (!estado.sit || i.situacao.classe === estado.sit) && (!estado.orgao || i.orgao === estado.orgao) &&
+      (!estado.ano || String(i.ano) === estado.ano) && (!estado.fav || favoritos.has(i.id)));
+    if (ts.length && estado.modo === "titulo") {
+      l = l.filter((i) => { const n = norm([i.titulo, i.assunto, i.orgao, i.fonte, i.vigencia].join(" ")).replace(/(\d)\.(\d)/g, "$1$2"); return ts.every((t) => n.includes(t.replace(/(\d)\.(\d)/g, "$1$2"))); });
+    }
+    if (hitsTexto) l = l.filter((i) => hitsTexto.has(i.fonte));
+    const ord = {
+      situacao: (a, b) => a.situacao.ordem - b.situacao.ordem || (b.ano || 0) - (a.ano || 0) || a.titulo.localeCompare(b.titulo, "pt-BR"),
+      recente: (a, b) => String(b.data || b.ano || "").localeCompare(String(a.data || a.ano || "")) || a.titulo.localeCompare(b.titulo, "pt-BR"),
+      titulo: (a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"),
+      trechos: (a, b) => b.trechos - a.trechos,
+    };
+    if (hitsTexto) l.sort((a, b) => hitsTexto.get(b.fonte).total - hitsTexto.get(a.fonte).total);
+    else l.sort(ord[estado.ordem] || ord.situacao);
+    return { l, hitsTexto, ts };
+  }
+  function resultados() {
+    const alvo = $("#acLista", host);
+    if (!alvo) return;
+    const { l, hitsTexto, ts } = filtrados();
+    if (!l.length) {
+      alvo.innerHTML = '<p class="ac-vazio">Nada encontrado com esses filtros.' + (estado.modo === "titulo" && ts.length ? ' <button type="button" class="link-btn" data-acao="texto">Pesquisar no texto integral</button>' : "") + "</p>";
+      return;
+    }
+    alvo.innerHTML = '<p class="ac-total">' + l.length + " de " + itens.length + " itens" + (hitsTexto ? " com ocorrência no texto" : "") + "</p>" +
+      '<ul class="ac-list">' + l.map((i) => {
+        const h = hitsTexto && hitsTexto.get(i.fonte);
+        return '<li class="ac-item">' + estrela(i.id) +
+          '<div class="ac-item-body"><div class="ac-item-top">' + chip(i.situacao) + '<span class="ac-tipo">' + esc(TIPOS[i.tipo] || i.tipo) + "</span>" + (i.escopo ? '<span class="chip">' + esc(i.escopo) + "</span>" : "") + (i.atencao.length ? '<span class="chip warn">' + i.atencao.length + " ponto(s) de atenção</span>" : "") + "</div>" +
+          '<button type="button" class="ac-titulo" data-abrir="' + esc(i.id) + '">' + marcar(i.titulo, estado.modo === "titulo" ? ts : []) + "</button>" +
+          '<p class="ac-meta">' + [i.orgao, i.data ? (/^\d{4}-/.test(i.data) ? fmt(i.data) : i.data) : "", i.trechos ? i.trechos + " trechos" : i.tipo === "ausente" ? "citado " + (i.citacoes || 0) + "×" : "sem texto"].filter(Boolean).map(esc).join(" · ") + "</p>" +
+          (i.assunto ? '<p class="ac-assunto">' + marcar(i.assunto, estado.modo === "titulo" ? ts : []) + "</p>" : "") +
+          (h ? '<p class="ac-hits">' + h.total + " ocorrência(s) em " + h.trechos.length + " trecho(s)</p>" + h.trechos.slice(0, 2).map((d) => '<button type="button" class="ac-snip" data-abrir="' + esc(i.id) + '" data-foco="' + esc(d.id) + '"><span>' + esc(d.section || "") + "</span>" + marcar(trechoCurto(d.text, ts), ts) + "</button>").join("") : "") +
+          "</div></li>";
+      }).join("") + "</ul>";
+  }
+
+  function ficha(id, foco) {
+    const i = itens.find((x) => x.id === id);
+    if (!i) return lista();
+    aberto = { id, foco };
+    const inner = $("#acInner", host);
+    const alts = i.alteracoes || [];
+    const hist = i.historico.slice().sort((a, b) => String(a.data).localeCompare(String(b.data)));
+    const lerTexto = i.fonte && i.trechos;
+    const blocos = lerTexto ? semSobreposicao(trechosDe(i.fonte)) : [];
+    const artsAlt = new Set(alts.filter((a) => a.alvoNorma === i.norma).map((a) => a.artigo));
+    const sumario = [];
+    blocos.forEach(({ d }) => { const s = String(d.section || "").split(" — ").pop(); if (s && !sumario.some((x) => x.s === s)) sumario.push({ s, id: d.id }); });
+    inner.innerHTML =
+      '<button type="button" class="link-btn ac-voltar" data-acao="voltar">← Voltar ao acervo</button>' +
+      '<header class="ac-ficha-head"><div class="ac-item-top">' + chip(i.situacao) + '<span class="ac-tipo">' + esc(TIPOS[i.tipo] || i.tipo) + "</span>" + (i.escopo ? '<span class="chip">' + esc(i.escopo) + "</span>" : "") + "</div>" +
+      "<h1>" + esc(i.titulo) + "</h1>" +
+      (i.assunto ? '<p class="ac-ementa">' + esc(i.assunto) + "</p>" : "") +
+      '<dl class="ac-dl">' +
+      (i.orgao ? "<dt>Órgão</dt><dd>" + esc(i.orgao) + "</dd>" : "") +
+      (i.data ? "<dt>Data</dt><dd>" + esc(/^\d{4}-/.test(i.data) ? fmt(i.data) : i.data) + "</dd>" : "") +
+      (i.fonte ? "<dt>Arquivo</dt><dd>" + esc(i.fonte) + (i.paginas ? " · " + i.paginas + " páginas/slides com texto" : "") + " · " + i.trechos + " trechos</dd>" : "") +
+      "<dt>Situação registrada</dt><dd>" + esc(i.vigencia || "Não registrada.") + "</dd>" +
+      "</dl>" +
+      '<div class="ac-ficha-acoes">' + estrela(i.id).replace("ac-star", "ac-star big") +
+      (i.tipo !== "ausente" ? '<button type="button" class="secondary-action" data-acao="consultar">Consultar este ato</button>' : "") +
+      '<button type="button" class="secondary-action" data-acao="copiar">Copiar referência</button>' +
+      (!(window.DIOAC_AMB && window.DIOAC_AMB.artefato) ? '<button type="button" class="secondary-action" data-acao="imprimir">Imprimir ficha</button>' : "") +
+      '<span class="ac-msg" role="status" aria-live="polite"></span></div></header>' +
+      (i.atencao.length ? '<section class="ac-sec"><h2>Pontos de atenção</h2><div class="alert-list">' + i.atencao.map((a) => '<div class="alert-item ' + esc(a.classe) + '"><b>' + esc(a.titulo) + "</b><p>" + esc(a.texto) + "</p></div>").join("") + "</div></section>" : "") +
+      '<section class="ac-sec"><h2>Histórico</h2>' + (hist.length ? '<ol class="ac-timeline">' + hist.map((h) => "<li><time>" + esc(/^\d{4}-\d\d-\d\d$/.test(h.data) ? fmt(h.data) : h.data) + "</time><span>" + esc(h.evento) + "</span></li>").join("") + "</ol>" : '<p class="ac-vazio">Sem eventos registrados na base.</p>') +
+      '<p class="ac-nota">O histórico mostra só o que a base registra. Outras alterações podem existir e não estar aqui.</p></section>' +
+      (i.relacoes.length ? '<section class="ac-sec"><h2>Atos relacionados</h2><ul class="ac-rel">' + i.relacoes.map((r) => "<li><span>" + esc(r.tipo) + "</span>" + (r.alvo ? '<button type="button" class="link-btn" data-abrir="' + esc(r.alvo) + '">' + esc(r.rotulo) + "</button>" : "<b>" + esc(r.rotulo) + "</b>") + (r.detalhe ? " <em>(" + esc(r.detalhe) + ")</em>" : "") + "</li>").join("") + "</ul></section>" : "") +
+      (alts.length ? '<section class="ac-sec"><h2>Comparar redações</h2>' + alts.map((a) => {
+        const df = diffPalavras(a.redacaoAnterior || "", a.redacaoNova || "");
+        return '<div class="ac-cmp"><p class="ac-cmp-head"><b>' + esc("Art. " + a.artigo + (a.paragrafo ? ", " + a.paragrafo : "")) + "</b> · alterado pela " + esc(a.por) + (a.vigenciaInicio ? " · vigência a partir de " + esc(fmt(a.vigenciaInicio)) : "") + "</p>" +
+          '<div class="ac-cmp-cols"><div><h3>Redação anterior' + (a.vigenciaInicio ? " (até " + esc(fmt(diaAnterior(a.vigenciaInicio))) + ")" : "") + "</h3><p>" + df.antes + "</p></div><div><h3>Redação atual</h3><p>" + df.depois + "</p></div></div>" +
+          '<p class="ac-nota">Trecho riscado: saiu. Trecho sublinhado: entrou. Para fatos anteriores à vigência, vale a redação anterior.</p></div>';
+      }).join("") + "</section>" : "") +
+      '<section class="ac-sec"><h2>Minha anotação</h2><label class="sr-only" for="acNota">Anotação pessoal sobre este item</label><textarea id="acNota" rows="3" placeholder="Fica só neste navegador. Não registre dados pessoais.">' + esc(notas[i.id] || "") + '</textarea><p class="ac-nota" id="acNotaStatus"></p></section>' +
+      (lerTexto ? '<section class="ac-sec"><h2>Texto integral</h2>' +
+        '<div class="ac-texto-tools"><label class="sr-only" for="acQi">Pesquisar neste documento</label><input id="acQi" type="search" placeholder="Pesquisar neste documento" autocomplete="off"><span id="acQiN" class="ac-total"></span>' +
+        (sumario.length > 1 ? '<label class="sr-only" for="acSum">Ir para</label><select id="acSum"><option value="">Ir para…</option>' + sumario.map((s) => '<option value="' + esc(s.id) + '">' + esc(s.s) + "</option>").join("") + "</select>" : "") + "</div>" +
+        (i.tipo === "apoio" ? '<p class="alert-item apoio">Material de apoio: não é fonte normativa. Confira cada afirmação no ato oficial.</p>' : "") +
+        '<div class="ac-texto" id="acTexto">' + blocos.map(({ d, texto }) => {
+          const alt = (d.arts || []).some((n) => artsAlt.has(n));
+          return '<article class="ac-bloco' + (alt ? " alt" : "") + '" id="ac-' + esc(d.id) + '" data-bruto="' + esc(norm(texto)) + '"><header>' + esc(String(d.section || "").split(" — ").pop()) + (d.page ? " · " + (d.kind === "PPTX" ? "slide " : "p. ") + esc(d.page) : "") + (alt ? ' · <b>dispositivo alterado: veja "Comparar redações"</b>' : "") + '</header><div class="ac-bloco-txt">' + esc(texto) + "</div></article>";
+        }).join("") + "</div></section>" : i.fonte ? '<section class="ac-sec"><h2>Texto integral</h2><p class="ac-vazio">Este arquivo não tem texto pesquisável na base.</p></section>' : "");
+    const sc = $("#acScroll", host);
+    if (foco) {
+      const el = document.getElementById("ac-" + foco);
+      if (el) { el.classList.add("foco"); el.scrollIntoView({ block: "center" }); }
+    } else if (sc) sc.scrollTop = 0;
+    if (estado.modo === "texto" && estado.q && $("#acQi", host)) { $("#acQi", host).value = estado.q; buscarNaFicha(estado.q); }
+  }
+  function diaAnterior(iso) { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() - 1); return d.toISOString().slice(0, 10); }
+  function buscarNaFicha(q) {
+    const ts = termos(q);
+    let n = 0, primeiro = null;
+    $$(".ac-bloco", host).forEach((b) => {
+      const txt = $(".ac-bloco-txt", b), bruto = b.dataset.bruto;
+      const tem = ts.length && ts.every((t) => bruto.includes(t));
+      b.hidden = ts.length > 0 && !tem;
+      if (!txt.dataset.orig) txt.dataset.orig = txt.textContent;
+      txt.innerHTML = tem ? marcar(txt.dataset.orig, ts) : esc(txt.dataset.orig);
+      if (tem) { n++; primeiro = primeiro || b; }
+    });
+    const out = $("#acQiN", host);
+    if (out) out.textContent = ts.length ? n + " trecho(s) com o termo" : "";
+  }
+
+  function referenciaTexto(i) {
+    const partes = [i.titulo];
+    if (i.assunto) partes.push(i.assunto);
+    if (i.data) partes.push(/^\d{4}-/.test(i.data) ? fmt(i.data) : i.data);
+    partes.push("Situação na base: " + i.situacao.rotulo);
+    partes.push("Base DIOAC " + (info().version || ""));
+    return partes.join(". ") + ".";
+  }
+  async function copiar(texto, msg) {
+    let ok = false;
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(texto); ok = true; } } catch (e) { ok = false; }
+    if (!ok) {
+      const t = document.createElement("textarea"); t.value = texto; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      t.remove();
+    }
+    if (msg) msg.textContent = ok ? "Referência copiada." : "Não foi possível copiar. Selecione o título e copie manualmente.";
+  }
+  function imprimir(i) {
+    let root = document.getElementById("printRoot");
+    if (!root) { root = document.createElement("div"); root.id = "printRoot"; document.body.appendChild(root); }
+    const sec = $$(".ac-ficha-head, .ac-sec", host).map((el) => el.cloneNode(true));
+    root.innerHTML = '<div class="ac-print"><p class="ac-print-top">DIOAC/PROEN · Ficha do acervo · base ' + esc(info().version || "") + " · emitida em " + esc(fmt(new Date().toISOString().slice(0, 10))) + "</p></div>";
+    sec.forEach((el) => { $$("button, select, input, .ac-ficha-acoes, .ac-texto-tools", el).forEach((b) => b.remove()); const ta = $("textarea", el); if (ta) { const p = document.createElement("p"); p.textContent = ta.value || "(sem anotação)"; ta.replaceWith(p); } $$(".ac-bloco[hidden]", el).forEach((b) => (b.hidden = false)); root.firstChild.appendChild(el); });
+    const tit = document.title;
+    document.title = "ficha_acervo_" + norm(i.titulo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+    document.body.classList.add("imprimindo");
+    const fim = () => { document.body.classList.remove("imprimindo"); document.title = tit; root.innerHTML = ""; window.removeEventListener("afterprint", fim); };
+    window.addEventListener("afterprint", fim);
+    window.print();
+    setTimeout(() => { if (document.body.classList.contains("imprimindo")) fim(); }, 1500);
+  }
+  async function exportarCSV(btn) {
+    const { l } = filtrados();
+    const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const linhas = [["Título", "Tipo", "Situação", "Órgão", "Data", "Assunto", "Situação registrada", "Arquivo", "Trechos", "Pontos de atenção", "Relações", "Na minha biblioteca"].map(q).join(";")]
+      .concat(l.map((i) => [i.titulo, TIPOS[i.tipo] || i.tipo, i.situacao.rotulo, i.orgao, /^\d{4}-/.test(i.data) ? fmt(i.data) : i.data, i.assunto, i.vigencia, i.fonte, i.trechos, i.atencao.map((a) => a.titulo).join(" | "), i.relacoes.map((r) => r.tipo + ": " + r.rotulo).join(" | "), favoritos.has(i.id) ? "sim" : ""].map(q).join(";")));
+    try {
+      await window.DIOAC_AMB.salvar("acervo_dioac_" + new Date().toISOString().slice(0, 10) + ".csv", "﻿" + linhas.join("\r\n"), "text/csv;charset=utf-8");
+    } catch (e) { if (btn) btn.textContent = e.message; setTimeout(() => btn && (btn.textContent = "Exportar lista (CSV)"), 3000); }
+  }
+
+  function clique(ev) {
+    const t = ev.target.closest("button");
+    if (!t || !host.contains(t)) return;
+    if (t.dataset.fav) {
+      const id = t.dataset.fav;
+      favoritos.has(id) ? favoritos.delete(id) : favoritos.add(id);
+      salvarFav();
+      $$('[data-fav="' + CSS.escape(id) + '"]', host).forEach((b) => { const on = favoritos.has(id); b.setAttribute("aria-pressed", on); b.textContent = on ? "★" : "☆"; b.title = b.ariaLabel = on ? "Tirar da minha biblioteca" : "Guardar na minha biblioteca"; b.setAttribute("aria-label", b.title); });
+      const ck = $("#acFav", host); if (ck) ck.parentNode.lastChild.textContent = " Minha biblioteca (" + favoritos.size + ")";
+      if (estado.fav) resultados();
+      return;
+    }
+    if (t.dataset.abrir) return ficha(t.dataset.abrir, t.dataset.foco);
+    if (t.dataset.sit) { estado.sit = estado.sit === t.dataset.sit ? "" : t.dataset.sit; return lista(); }
+    const i = aberto && itens.find((x) => x.id === aberto.id);
+    switch (t.dataset.acao) {
+      case "voltar": return lista();
+      case "limpar": estado = { q: "", modo: estado.modo, tipo: "", sit: "", orgao: "", ano: "", fav: false, ordem: "situacao" }; return lista();
+      case "texto": estado.modo = "texto"; return lista();
+      case "visto": gravar(K.visto, retrato(itens)); return lista();
+      case "csv": return exportarCSV(t);
+      case "copiar": return i && copiar(referenciaTexto(i), $(".ac-msg", host));
+      case "imprimir": return i && imprimir(i);
+      case "consultar":
+        if (!i) return;
+        if (window.DIOAC_VISTAS) window.DIOAC_VISTAS.mostrar("consulta");
+        { const q = $("#queryInput"); if (q) { q.value = i.titulo.replace(/\s*\(.*\)$/, ""); q.focus(); q.dispatchEvent(new Event("input", { bubbles: true })); } }
+        return;
+    }
+  }
+  let timer = null;
+  function entrada(ev) {
+    const el = ev.target;
+    if (el.id === "acQ") { estado.q = el.value; clearTimeout(timer); timer = setTimeout(resultados, 160); return; }
+    if (el.name === "acModo" && ev.type === "change") { estado.modo = el.value; const q = $("#acQ", host); if (q) q.placeholder = estado.modo === "texto" ? "Pesquisar no texto integral (ex.: trancamento, GRU, plano de estudos)" : "Pesquisar por número, título, órgão ou assunto"; return resultados(); }
+    if (ev.type !== "change" && el.id !== "acQi" && el.id !== "acNota") return;
+    const mapa = { acTipo: "tipo", acSit: "sit", acOrgao: "orgao", acAno: "ano", acOrdem: "ordem" };
+    if (mapa[el.id]) { estado[mapa[el.id]] = el.value; if (el.id === "acSit") return lista(); return resultados(); }
+    if (el.id === "acFav") { estado.fav = el.checked; return resultados(); }
+    if (el.id === "acQi") { clearTimeout(timer); timer = setTimeout(() => buscarNaFicha(el.value), 160); return; }
+    if (el.id === "acSum" && el.value) { const b = document.getElementById("ac-" + el.value); if (b) { b.hidden = false; b.scrollIntoView({ block: "start" }); } el.value = ""; return; }
+    if (el.id === "acNota" && aberto) {
+      const v = el.value.trim();
+      if (v) notas[aberto.id] = v; else delete notas[aberto.id];
+      const ok = gravar(K.notas, notas);
+      const s = $("#acNotaStatus", host); if (s) s.textContent = ok ? "Anotação guardada neste navegador." : "Este navegador não permite guardar anotações; ela some ao fechar a aba.";
+    }
+  }
+
+  /* abre a ficha a partir de outras partes do aplicativo (ex.: lista de fontes na barra lateral) */
+  function abrir(idOuFonte) {
+    if (window.DIOAC_VISTAS) window.DIOAC_VISTAS.mostrar("acervo");
+    else montar();
+    if (itens.some((i) => i.id === idOuFonte)) ficha(idOuFonte);
+  }
+  function ligarBarraLateral() {
+    const lado = document.getElementById("sourceList");
+    if (!lado) return;
+    const marcarLinhas = () => $$(".source-item", lado).forEach((r) => { if (!r.hasAttribute("tabindex")) { r.tabIndex = 0; r.setAttribute("role", "button"); r.title = "Abrir no acervo"; } });
+    marcarLinhas();
+    new MutationObserver(marcarLinhas).observe(lado, { childList: true });
+    const ir = (r) => { const n = $(".source-name", r); if (n) abrir(n.textContent.trim()); };
+    lado.addEventListener("click", (e) => { const r = e.target.closest(".source-item"); if (r) ir(r); });
+    lado.addEventListener("keydown", (e) => { const r = e.target.closest(".source-item"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ir(r); } });
+  }
+  ligarBarraLateral();
+
+  window.DIOAC_ACERVO = { montar, abrir, catalogo: () => montarCatalogo(), diffPalavras, novidades: () => novidades(montarCatalogo()) };
+})();
+
+</script>
+  <script>
+/* Alterna entre Consulta, Análise de caso, Documento e Acervo de normas. */
+(function () {
+  "use strict";
+  const VIEWS = { consulta: "viewConsulta", caso: "viewCaso", documento: "viewDoc", acervo: "viewAcervo" };
   function mostrar(v) {
     Object.entries(VIEWS).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.hidden = k !== v; });
     document.querySelectorAll(".view-tab").forEach((b) => { const on = b.dataset.view === v; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
     if (v === "caso" && window.DIOAC_CASOS) window.DIOAC_CASOS.montar();
     if (v === "documento" && window.DIOAC_DOCS) window.DIOAC_DOCS.montar();
+    if (v === "acervo" && window.DIOAC_ACERVO) window.DIOAC_ACERVO.montar();
     document.body.dataset.view = v;
   }
   const tabs = [...document.querySelectorAll(".view-tab")];
