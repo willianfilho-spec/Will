@@ -344,6 +344,12 @@ input.sr-only:focus-visible+.selected-files,#baseFiles:focus-visible~.selected-f
 .verif-box.parcial,.verif-box.indicios,.verif-box.conferido-alterado{border-left-color:var(--warn);background:var(--warn-bg)}
 .verif-box.sem-norma,.verif-box.sem-ato,.verif-box.sem-resultado{border-left-color:var(--bad);background:var(--bad-bg)}
 .verif-title{font-size:16px;font-weight:700;margin:0 0 6px;color:var(--ink,#1f1b16)}
+.verif-sub.first{margin-top:0}
+.verif-resposta{margin:0 0 4px;font-size:15px;line-height:1.5;max-width:75ch;color:var(--ink,#1f1b16)}
+.verif-list q{font-style:normal}
+.verif-fonte{color:var(--ink-2);font-size:13px}
+.verif-seg{margin:10px 0 0;font-size:14px}
+.verif-seg.alta b{color:var(--ok)}.verif-seg.baixa b{color:var(--bad)}.verif-seg.media b{color:var(--warn)}
 .verif-sub{font-size:12px;font-weight:700;margin:8px 0 4px;color:var(--ink-2)}
 .verif-list{margin:0;padding-left:18px;font-size:14px;line-height:1.5;max-width:75ch}
 .verif-list li{margin:2px 0}
@@ -1251,8 +1257,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (/aproveit/.test(t))
       out.push({
         tipo: "regra",
-        titulo: "Aproveitamento: pontos de conferência",
-        texto: "O art. 145 da Res. 1.892/2019 exige que o componente cursado corresponda a pelo menos 75% do conteúdo e da carga horária (mínimo, não teto). O prazo de 10 dias úteis da Subunidade está no art. 144, § 1º; o texto o vincula ao encaminhamento do requerimento pela Coordenadoria e não fixa expressamente o termo inicial: registre a data de encaminhamento. Para aproveitamento no período corrente, o requerimento deve ser apresentado até 6 semanas do início do período (art. 143, § 5º).",
+        titulo: "Aproveitamento: dispositivos da Res. 1.892/2019-CONSEPE",
+        texto: "Texto expresso: art. 145, \"corresponder a pelo menos 75% (setenta e cinco por cento) do conteúdo e da carga horária\"; art. 144, § 1º, a Subunidade Acadêmica \"terá um prazo máximo de 10 (dez) dias úteis\"; art. 143, § 5º, o requerimento \"deverá ser apresentado [...] até o transcurso de 6 (seis) semanas do início do referido período\". Interpretação (art. 144, § 1º): o texto liga o prazo ao encaminhamento do requerimento pela Coordenadoria, sem fixar expressamente o termo inicial.",
       });
     if (/perfil inicial/.test(t)) {
       const d = divergencia("Perfil inicial");
@@ -1312,66 +1318,96 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return (a.titulo || d.source) + (a.assunto ? " (" + a.assunto + ")" : "") + (arts.length ? ", art. " + arts.join(", ") : "") + (loc ? ", " + loc : "") + (natureza(d.source) === "texto-norma" ? " — redação original de 2019" : "");
   }
 
-  /* ---------- 9. resumo da verificação (protocolo de incerteza) ---------- */
-  const TITULOS = {
-    conferido: "Dispositivo conferido no texto do ato",
-    "conferido-alterado": "Dispositivo conferido, mas alterado depois: confira qual redação se aplica",
-    parcial: "Artigo localizado; trecho pedido não confirmado",
-    indicios: "Há atos normativos entre os trechos, sem dispositivo conferido",
-    "sem-norma": "Sem fundamento normativo na base",
-    "sem-ato": "Ato fora da base: não é possível conferir",
-    "sem-resultado": "Nada encontrado na base",
-  };
-  const TEMAS_CASO = /trancamento|readmiss|aproveit|cancelamento de inscri|exerc[ií]cios? domiciliar/i;
+  /* ---------- 9. Modo Consulta: resposta, fundamento, vigência, segurança, limitação ----------
+     Regras: só o que está nas fontes; texto expresso entre aspas; sem dispositivo exato, só o documento;
+     sem suporte, a frase padrão; conflito sem base documental para prevalência, a frase de conflito;
+     segurança Alta só com texto expresso conferido. A busca não faz leitura conjunta: grau Média não é emitido aqui. */
+  const SEM_SUPORTE = "Não foi localizado fundamento documental suficiente nas fontes disponíveis para responder com segurança a esta questão.";
+  const CONFLITO = "As fontes disponíveis permitem identificar o conflito, mas não fornecem elementos suficientes para determinar, com segurança, qual disposição deve prevalecer.";
+  function curto(t, max) {
+    const x = String(t || "").replace(/\s+/g, " ").trim();
+    max = max || 320;
+    if (x.length <= max) return x;
+    const corte = x.slice(0, max);
+    const fim = Math.max(corte.lastIndexOf("; "), corte.lastIndexOf(". "));
+    return (fim > max * 0.5 ? corte.slice(0, fim + 1) : corte.replace(/\s+\S*$/, "")) + " […]";
+  }
   function verificacao(query, hits, direct) {
-    const linhas = [], limites = [], proximos = [];
     const entradas = (hits || []).map((h) => h.entry || h);
     const ref = direct ? direct.ref : parseRef(query);
-    const normativos = entradas.filter((d) => normativa(d.source));
+    const fundamentos = [], documentos = [], vigencia = [], limitacoes = [];
+    let resposta = "", situacao, faltaria = "";
+    const seg = (grau, motivo) => ({ grau, motivo });
+    let seguranca;
+    const alt = direct && direct.alteracoes && direct.alteracoes[0];
     const conferido = !!(direct && direct.encontrado && direct.conferido);
-    const atos = [];
-    const fontesVig = [];
-    if (direct && direct.encontrado) fontesVig.push(direct.fonte);
-    normativos.forEach((d) => {
-      const fonte = meta(d.source).derivadoDe || d.source;
-      const t = atoDe(d.source).titulo || d.source;
-      if (!atos.includes(t) && !(conferido && direct.ato && t === atoDe(direct.fonte).titulo)) atos.push(t);
-      if (!fontesVig.includes(fonte)) fontesVig.push(fonte);
+    const fonteDe = (d) => meta(d.source).derivadoDe || d.source;
+    // documentos normativos entre os trechos (sem dispositivo exato)
+    const vistos = new Set();
+    entradas.filter((d) => normativa(d.source)).forEach((d) => {
+      const c = citacao(d);
+      if (!vistos.has(c)) { vistos.add(c); documentos.push({ citacao: c, natureza: hierarquia(d.source).rotulo }); }
     });
-    let situacao = null;
     if (ref && ref.ato && !ref.ato.key && ref.ato.especie !== "calendario") {
       situacao = "sem-ato";
-      limites.push(ref.ato.citadoAusente ? "\"" + ref.ato.citadoAusente.ato + "\" é citado em fontes da base, mas o texto dele não está nela. Não dá para conferir o que o ato diz, nem se está vigente." : "O ato mencionado não está na base. Não dá para conferir o que ele diz, nem se está vigente.");
-      proximos.push("Envie o texto oficial do ato para inclusão na base, ou confira-o diretamente no Boletim de Serviço ou no SEI.");
+      resposta = SEM_SUPORTE;
+      faltaria = ref.ato.citadoAusente ? ref.ato.citadoAusente.ato : "o ato indicado na pergunta";
+      limitacoes.push((ref.ato.citadoAusente ? "\"" + ref.ato.citadoAusente.ato + "\" é citado em documentos da base, mas o texto dele não está nela." : "O ato indicado não está na base.") + " Não é possível conferir o dispositivo nem a vigência.");
+      seguranca = seg("Baixa", "o ato consultado não está nas fontes disponíveis.");
     } else if (conferido) {
-      situacao = "conferido";
-      linhas.push("Dispositivo: " + direct.rotulo + ". O texto literal aparece logo abaixo, separado de qualquer interpretação.");
+      const dataUsada = direct.aplicacao ? direct.aplicacao.aplicavel : null;
+      let trecho = direct.soNaNova && alt ? alt._trechoNovo : direct.trecho;
+      let rotulo = direct.rotulo;
+      if (alt && dataUsada === "nova") { trecho = alt._trechoNovo || alt.redacaoNova; rotulo += " (redação dada pela " + alt.por + ")"; }
+      if (alt && dataUsada === "anterior") { trecho = alt.redacaoAnterior; rotulo += " (redação anterior à " + alt.por + ")"; }
+      fundamentos.push({ rotulo, trecho: curto(trecho), fonte: direct.fonte + (direct.pagina ? ", p. " + direct.pagina : "") });
+      if (alt && dataUsada === "indefinida") {
+        situacao = "conferido-alterado";
+        resposta = "O dispositivo tem duas redações nas fontes. A aplicável depende da data do fato, que não foi informada.";
+        fundamentos.push({ rotulo: direct.rotulo + " (redação dada pela " + alt.por + ")", trecho: curto(alt._trechoNovo || alt.redacaoNova), fonte: alt.fonte });
+        limitacoes.push("Informe a data do fato para identificar a redação aplicável.");
+        seguranca = seg("Baixa", "lacuna: sem a data do fato, não se sabe qual redação se aplica.");
+      } else {
+        situacao = alt ? "conferido-alterado" : "conferido";
+        resposta = "Segundo o texto expresso de " + rotulo + ": \"" + curto(trecho, 220) + "\"";
+        seguranca = seg("Alta", "texto expresso do dispositivo conferido nas fontes.");
+      }
+      if (!ref.ato) limitacoes.push("Premissa: o ato não foi informado; considerei a Res. 1.892/2019-CONSEPE.");
+      limitacoes.push("A aplicação ao caso concreto não é feita pela busca; leia o dispositivo inteiro, com parágrafos e exceções.");
     } else if (direct && direct.encontrado) {
       situacao = "parcial";
-      limites.push("O artigo foi localizado, mas o parágrafo, inciso ou alínea pedido não foi confirmado no texto. Não use o trecho como fundamento sem ler o artigo completo.");
-    } else if (direct && direct.notas.length) {
-      limites.push(direct.notas[0]);
+      resposta = SEM_SUPORTE;
+      limitacoes.push("O art. " + direct.ref.art + " foi localizado em " + (direct.ato ? direct.ato.rotulo : "ato da base") + ", mas o parágrafo, inciso ou alínea pedido não foi confirmado no texto.");
+      seguranca = seg("Baixa", "o dispositivo exato não foi confirmado no texto.");
+    } else if (documentos.length) {
+      situacao = "indicios";
+      resposta = SEM_SUPORTE;
+      limitacoes.push("Nenhum dispositivo exato foi conferido. Os documentos normativos indicados foram recuperados por semelhança de palavras e precisam ser lidos.");
+      seguranca = seg("Baixa", "há documentos normativos possivelmente pertinentes, sem dispositivo conferido.");
+    } else {
+      situacao = entradas.length ? "sem-norma" : "sem-resultado";
+      resposta = SEM_SUPORTE;
+      faltaria = "ato normativo (resolução, instrução normativa ou nota técnica) que discipline o tema";
+      if (entradas.length) limitacoes.push("Os trechos encontrados são de manual, roteiro, minuta ou material de apoio, que não têm a hierarquia de norma.");
+      seguranca = seg("Baixa", entradas.length ? "só há fontes de baixa hierarquia entre os trechos encontrados." : "nenhum trecho encontrado.");
     }
-    if (!situacao) situacao = atos.length ? "indicios" : entradas.length ? "sem-norma" : "sem-resultado";
-    if (atos.length) linhas.push((conferido ? "Outros atos normativos" : "Atos normativos") + " entre os trechos recuperados: " + atos.join("; ") + ".");
-    if (!conferido && atos.length) limites.push("Nenhum dispositivo foi pedido ou conferido. Os trechos foram escolhidos por semelhança de palavras, e a busca não garante que eles respondam à pergunta. Leia o dispositivo completo antes de concluir.");
-    if (situacao === "sem-norma") limites.push("Nenhum ato normativo da base respalda diretamente esta consulta. Os trechos abaixo são orientação operacional ou material de apoio e não servem, sozinhos, como fundamento.");
-    const vig = fontesVig.map((s) => { const m = meta(s); return m.vigencia ? (m.titulo || s) + ": " + String(m.vigencia).replace(/\.\s*$/, "") + "." : (m.titulo || s) + ": vigência não registrada."; });
-    if (vig.length) linhas.push("Vigência registrada na base. " + vig.join(" "));
-    if (direct && direct.alteracoes && direct.alteracoes.length) {
-      const alt = direct.alteracoes[0];
-      linhas.push("Alteração conhecida: " + alt.por + ", em vigor desde " + fmt(alt.vigenciaInicio || alt.data) + ". " + (direct.aplicacao ? direct.aplicacao.nota : ""));
-      if (situacao === "conferido") situacao = "conferido-alterado";
-      if (direct.aplicacao && direct.aplicacao.aplicavel === "indefinida") proximos.push("Informe a data do fato (por exemplo, \"deferido em 10/05/2026\") para saber qual redação se aplica.");
+    if (direct && direct.notas) direct.notas.filter((n) => /^Ato não informado/.test(n) === false && /não integra|não está na base|Calendário 2027/.test(n)).forEach((n) => { if (!limitacoes.includes(n)) limitacoes.push(n); });
+    // vigência: só o que as fontes registram
+    const fontesVig = [];
+    if (direct && direct.encontrado) fontesVig.push(direct.fonte);
+    entradas.filter((d) => normativa(d.source)).forEach((d) => { const f = fonteDe(d); if (!fontesVig.includes(f)) fontesVig.push(f); });
+    fontesVig.forEach((f) => { const m = meta(f); vigencia.push((m.titulo || f) + (m.data ? " (" + (m.data.length === 10 ? fmt(m.data) : m.data) + ")" : "") + ": " + (m.vigencia ? String(m.vigencia).replace(/\.\s*$/, "") + "." : "vigência não registrada nas fontes.")); });
+    if (alt) vigencia.push("Alteração registrada: " + alt.por + ", assinada em " + fmt(alt.assinatura || alt.data) + ", em vigor desde " + fmt(alt.vigenciaInicio || alt.data) + (alt.publicacao ? " (" + alt.publicacao + ")" : "") + "." + (direct.aplicacao && direct.aplicacao.aplicavel !== "indefinida" ? " " + direct.aplicacao.nota : ""));
+    // conflito entre fontes
+    const conflitos = alertas(query, hits).filter((a) => a.tipo === "divergencia");
+    if (conflitos.length) {
+      conflitos.forEach((c) => limitacoes.push("Conflito entre fontes — " + c.titulo + ": " + c.texto));
+      limitacoes.push(CONFLITO);
+      if (seguranca.grau === "Alta") seguranca = seg("Baixa", "há conflito entre fontes sobre o tema.");
     }
-    if (ref && !ref.ato && direct && direct.encontrado) limites.push("O ato não foi informado, então considerei a Res. 1.892/2019-CONSEPE. Se a pergunta for sobre outra norma, inclua o número dela.");
-    if (entradas.some((d) => natureza(d.source) === "minuta")) limites.push("Há trecho de minuta não publicada (Calendário 2027). Minuta não tem força normativa: confirme a publicação antes de orientar.");
-    if (atos.length && entradas.some((d) => !normativa(d.source))) linhas.push("Hierarquia: se um manual, roteiro ou material de apoio divergir do ato normativo, prevalece o ato. Entre atos, prevalece o de maior hierarquia e, no mesmo nível, o mais recente sobre o mesmo assunto.");
-    limites.push("A base não verifica revogação tácita nem alterações publicadas depois de " + fmt(DATA_BASE) + ". Confira no texto oficial vigente (Boletim de Serviço e SEI da UFMA).");
-    if (conferido || atos.length) proximos.push("Abra o documento de origem e leia o dispositivo inteiro, com parágrafos, exceções e prazos.");
-    if (situacao === "sem-norma" || situacao === "sem-resultado") proximos.push("Refaça a consulta com o artigo e o ato (por exemplo, \"art. 125 da Res. 1.892/2019\") ou consulte a unidade competente.");
-    if (TEMAS_CASO.test(query || "")) proximos.push("Use \"Analisar como caso\" para conferir requisitos, prazos e documentos com os dados do estudante.");
-    return { situacao, titulo: TITULOS[situacao], linhas, limites, proximos };
+    if (entradas.some((d) => natureza(d.source) === "minuta")) limitacoes.push("Há trecho de minuta não publicada (Calendário 2027), que não tem força normativa.");
+    const fontes = [...new Set(entradas.map((d) => tituloFonte(d.source) + " — " + hierarquia(d.source).rotulo))];
+    return { situacao, resposta, fundamentos, documentos: conferido ? [] : documentos, vigencia, seguranca, limitacoes, fontes, faltaria, semSuporte: resposta === SEM_SUPORTE };
   }
 
   window.DIOAC_CORE = { versaoBase: info.version, ATOS, parseRef, parseDatas, dispositivo, alteracoes, redacaoAplicavel, statusFonte, tituloFonte, localizacao, referencia, prazos, intervalo, alertas, byId, fmt, CAL2027, CAL2026, DATA_BASE, natureza, hierarquia, normativa, citacao, verificacao };
@@ -1687,7 +1723,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       ["Interpretação (não é texto da norma)", a.interpretations],
       ["Prazo ou condição temporal", a.periods],
       ["Exceções e requisitos especiais", a.exceptions],
-      ["Ação recomendada e unidade competente", a.actions],
     ];
     if (!groups.some((g) => g[1].length)) return null;
     const panel = document.createElement("section");
@@ -1740,11 +1775,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return panel;
   }
   function chipFor(d) {
-    const t = srcMeta(d.source).tipo;
+    let t = srcMeta(d.source).tipo;
     if (!t) return null;
+    const textoNorma = window.DIOAC_CORE && window.DIOAC_CORE.natureza(d.source) === "texto-norma";
+    if (textoNorma) t = "norma";
     const c = document.createElement("span");
     c.className = "src-chip " + t;
-    c.textContent = TYPE_LABEL[t];
+    c.textContent = textoNorma ? "Norma (texto por artigo)" : TYPE_LABEL[t];
     return c;
   }
   function amendNote(d) {
@@ -1894,19 +1931,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!C || !C.verificacao) return null;
     const v = C.verificacao(query, hits, direct);
     const box = el("section", "verif-box " + v.situacao);
-    box.setAttribute("aria-label", "Resumo da verificação");
-    box.appendChild(el("div", "block-kicker", "Resumo da verificação"));
-    box.appendChild(el("div", "verif-title", v.titulo));
-    if (v.linhas.length) {
-      const ul = el("ul", "verif-list");
-      v.linhas.forEach((t) => ul.appendChild(el("li", "", t)));
+    box.setAttribute("aria-label", "Resposta da consulta");
+    const lista = (titulo, itens, cls) => {
+      if (!itens.length) return;
+      box.appendChild(el("div", "verif-sub", titulo));
+      const ul = el("ul", "verif-list" + (cls ? " " + cls : ""));
+      itens.forEach((t) => (typeof t === "string" ? ul.appendChild(el("li", "", t)) : ul.appendChild(t)));
       box.appendChild(ul);
-    }
-    if (v.limites.length) {
-      box.appendChild(el("div", "verif-sub", "Limites desta resposta"));
-      const ul = el("ul", "verif-list limites");
-      v.limites.forEach((t) => ul.appendChild(el("li", "", t)));
-      box.appendChild(ul);
+    };
+    box.appendChild(el("div", "verif-sub first", "Resposta"));
+    box.appendChild(el("p", "verif-resposta", v.resposta));
+    lista("Fundamento", v.fundamentos.map((f) => {
+      const li = el("li", "");
+      li.appendChild(el("b", "", f.rotulo + ": "));
+      li.appendChild(el("q", "", f.trecho));
+      li.appendChild(el("span", "verif-fonte", " (" + f.fonte + ")"));
+      return li;
+    }));
+    lista(v.fundamentos.length ? "Outros documentos normativos entre os trechos" : "Documentos normativos a conferir (sem dispositivo exato)", v.documentos.map((d) => d.citacao + " — " + d.natureza));
+    lista("Vigência registrada nas fontes", v.vigencia);
+    const sg = el("p", "verif-seg " + v.seguranca.grau.toLowerCase());
+    sg.appendChild(el("b", "", "Segurança: " + v.seguranca.grau));
+    sg.appendChild(document.createTextNode(" — " + v.seguranca.motivo));
+    box.appendChild(sg);
+    lista("Limitação", v.limitacoes);
+    if (v.semSuporte) {
+      lista("Fontes consultadas", v.fontes.length ? v.fontes : ["Busca nos " + (window.DIOAC_BASE_INFO && window.DIOAC_BASE_INFO.sourceFiles ? window.DIOAC_BASE_INFO.sourceFiles.length : "") + " arquivos da base, sem trecho correspondente."]);
+      if (v.faltaria) lista("Documento que faltaria", [v.faltaria]);
     }
     return { box, v };
   }
@@ -1979,18 +2030,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (ordenados.length) list.appendChild(el("div", "block-kicker", "Trechos recuperados: atos normativos primeiro, depois orientação operacional e material de apoio"));
     ordenados.forEach((hit) => list.appendChild(buildCard(hit.entry, false)));
     bubble.appendChild(list);
-    if (verif && verif.v.proximos.length) {
-      const nx = el("section", "next-steps");
-      nx.appendChild(el("div", "block-kicker", "Próximos passos"));
-      const ol = el("ol", "");
-      verif.v.proximos.forEach((t) => ol.appendChild(el("li", "", t)));
-      nx.appendChild(ol);
-      bubble.appendChild(nx);
-    }
     const note = document.createElement("div");
     note.className = "safety-note";
     note.textContent =
-      "Consulta orientativa: não é parecer jurídico e não vincula a decisão. Confira o texto oficial vigente da UFMA (Boletim de Serviço, SEI) e a análise da unidade competente antes de decidir.";
+      "Consulta orientativa: não é parecer jurídico e não vincula a decisão. A base registra a vigência informada nos documentos até " + ((window.DIOAC_CORE && window.DIOAC_CORE.fmt(window.DIOAC_CORE.DATA_BASE)) || "a última atualização") + " e não verifica alterações posteriores. Confira o texto oficial vigente da UFMA antes de decidir.";
     bubble.appendChild(note);
     actionBar(bubble, query, hits, direct);
     registroButton(bubble, query, hits);

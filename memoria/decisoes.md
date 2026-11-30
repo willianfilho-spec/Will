@@ -48,3 +48,9 @@ Formato: ID, data, decisão, justificativa, alternativas, consequências, status
 - Alternativas: instalar a cada sessão manualmente; criar um ambiente novo.
 - Consequências: comandos testados isoladamente nesta sessão (Graphify num projeto de exemplo, um revisor EGM num rascunho). O script completo não foi provado: só roda na próxima sessão com container novo. Conferir com `graphify --help` e `claude plugin list`. `/graphify .` e `graphify claude install` não foram rodados neste repositório.
 - Status: vigente. Origem: pedido do usuário; confiança: alta.
+
+## D-008 [2026-11-30] Regras de resposta do Assistente DIOAC definidas pelo usuário
+- Decisão: as respostas seguem as instruções do usuário (só fontes; texto expresso, interpretação e inferência separados; frases padrão para falta de suporte e conflito; segurança Alta/Média/Baixa; Modo Consulta sem caminho operacional). Texto integral em `assistente-dioac/PROMPT-consulta-normativa.md`, que substitui o prompt redigido pelo Claude no mesmo dia.
+- Aplicação no app (sem modelo): Modo Consulta em código; grau Média não é emitido porque a busca não faz leitura conjunta.
+- Pendente no texto do usuário: a etapa 4 do Modo Análise não tem título e o modelo de minuta não foi fornecido.
+- Status: vigente. Origem: pedido do usuário; confiança: alta.
