@@ -1217,7 +1217,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       } else if (d.source === CAL2026) {
         const t = d.text.replace(/\s+/g, " ");
         const sem = d.page >= 7 ? "2026.2" : "2026.1";
-        const rx = new RegExp("(?<![A-Za-zÀ-ÿ])(" + rotuloRx.source + ")(?:\\s*20\\d{2}\\.\\d)?[^\\d]{0,60}?(\\d{2}\\/\\d{2}(?:\\/\\d{4})?\\s*-\\s*\\d{2}\\/\\d{2}\\/\\d{4}|At[ée] \\d{2}\\/\\d{2}\\/\\d{4})", "gi");
+        const rx = new RegExp("(?:^|[^A-Za-zÀ-ÿ])(" + rotuloRx.source + ")(?:\\s*20\\d{2}\\.\\d)?[^\\d]{0,60}?(\\d{2}\\/\\d{2}(?:\\/\\d{4})?\\s*-\\s*\\d{2}\\/\\d{2}\\/\\d{4}|At[ée] \\d{2}\\/\\d{2}\\/\\d{4})", "gi");
         let m;
         while ((m = rx.exec(t))) out.push({ ano: 2026, semestre: sem, publico: "", rotulo: m[1], periodo: m[m.length - 1], minuta: false, chunk: d });
       }
@@ -2367,7 +2367,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           continue;
         }
         let current = "";
-        for (const sentence of para.split(/(?<=[.!?;])\s+/)) {
+        for (const sentence of para.replace(/([.!?;])\s+/g, "$1\u0000").split("\u0000")) {
           if (sentence.length > 1250) {
             for (const word of sentence.split(/\s+/)) {
               if (current && current.length + word.length + 1 > 1250) {
