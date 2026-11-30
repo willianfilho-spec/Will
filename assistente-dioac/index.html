@@ -338,6 +338,22 @@ input.sr-only:focus-visible+.selected-files,#baseFiles:focus-visible~.selected-f
 .status-chip.procedimento{background:var(--info-bg);color:var(--info);border-color:var(--info-line)}
 .status-chip.apoio{background:#f6f3ee;color:#6a5a3e;border-color:#e5dccb}
 .alert-list{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.block-kicker{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:0 0 6px}
+.verif-box{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line,#e3ddd2);border-left:4px solid var(--info);border-radius:0 12px 12px 0;background:var(--info-bg)}
+.verif-box.conferido{border-left-color:var(--ok);background:var(--ok-bg)}
+.verif-box.parcial,.verif-box.indicios,.verif-box.conferido-alterado{border-left-color:var(--warn);background:var(--warn-bg)}
+.verif-box.sem-norma,.verif-box.sem-ato,.verif-box.sem-resultado{border-left-color:var(--bad);background:var(--bad-bg)}
+.verif-title{font-size:16px;font-weight:700;margin:0 0 6px;color:var(--ink,#1f1b16)}
+.verif-sub{font-size:12px;font-weight:700;margin:8px 0 4px;color:var(--ink-2)}
+.verif-list{margin:0;padding-left:18px;font-size:14px;line-height:1.5;max-width:75ch}
+.verif-list li{margin:2px 0}
+.next-steps{margin:14px 0 0;padding:10px 14px;border:1px solid var(--info-line);border-radius:12px;background:var(--info-bg)}
+.next-steps ol{margin:0;padding-left:20px;font-size:14px;line-height:1.5}
+.nat-tag{display:table;margin:8px 0 2px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:#f6f3ee;color:#6a5a3e}
+.nat-tag.norma,.nat-tag.texto-norma{background:var(--ok-bg);color:var(--ok)}
+.nat-tag.procedimento{background:var(--info-bg);color:var(--info)}
+.nat-tag.minuta{background:var(--bad-bg);color:var(--bad)}
+.status-chip.nao-verificada{background:#f4f4f2;color:#55524c;border-color:#dcd9d2}
 .alert-item{padding:10px 14px;border-left:3px solid var(--gold);background:var(--warn-bg);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:13px;line-height:1.55;color:#5f4a2a}
 .alert-item b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
 .alert-item p{margin:0}
@@ -908,6 +924,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const info = window.DIOAC_BASE_INFO || {};
   const meta = (src) => (info.sourceMeta && info.sourceMeta[src]) || {};
   const byId = new Map(data.map((d) => [d.id, d]));
+  /* data de corte da base: nada publicado depois dela foi conferido */
+  const DATA_BASE = String(info.version || "").slice(0, 10);
 
   /* ---------- atos que têm texto na base ---------- */
   const ATOS = [
@@ -1024,7 +1042,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       pagina = pdf ? pdf.page : null;
       if (!partes.length && pdf) partes = [pdf];
       if (!partes.length) return null;
-      return { texto: junta(partes.map((d) => d.text)), chunks: partes, fonte: "Resolução 1892.pdf", pagina, origemTexto: partes[0].source, chunkNorma: fonteNorma };
+      let tx = junta(partes.map((d) => d.text));
+      const ini1892 = tx.search(new RegExp("Art\\.?\\s*" + n + "\\s*[ºo°]?(?!\\d)"));
+      if (ini1892 > 0) tx = tx.slice(ini1892);
+      return { texto: tx, chunks: partes, fonte: "Resolução 1892.pdf", pagina, origemTexto: partes[0].source, chunkNorma: fonteNorma };
     }
     const daNorma = data.filter((d) => d.norma === key);
     const i0 = daNorma.findIndex((d) => (d.arts || []).includes(n));
@@ -1150,15 +1171,21 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   /* ---------- 5. situação da fonte ---------- */
   function statusFonte(source, d, par) {
     const m = meta(source), v = String(m.vigencia || "");
-    if (source === CAL2027 || /minuta/i.test(m.titulo || "")) return { rotulo: "Minuta (não publicada)", classe: "minuta" };
-    if (m.tipo === "apoio") return { rotulo: "Material de apoio (não normativo)", classe: "apoio" };
-    if (m.tipo === "procedimento") return { rotulo: "Orientação operacional (manual/roteiro)", classe: "procedimento" };
-    if (m.tipo === "norma") {
-      if (d && d.norma && (info.amendments || []).some((a) => a.alvoNorma === d.norma && (d.arts || []).includes(a.artigo) && (!par || !a.par || String(a.par) === String(par)))) return { rotulo: "Vigente, com alteração conhecida", classe: "alterada" };
-      if (/^vigente/i.test(v)) return { rotulo: "Vigente (registrada na base)", classe: "vigente" };
-      return { rotulo: "Vigência não verificada", classe: "nao-verificada" };
+    const limite = " A base (corte em " + fmt(DATA_BASE) + ") não verifica revogação tácita nem alterações posteriores.";
+    const alterado = (norma) => d && norma && (info.amendments || []).some((a) => a.alvoNorma === norma && (d.arts || []).includes(a.artigo) && (!par || !a.par || String(a.par) === String(par)));
+    if (source === CAL2027 || /minuta/i.test(m.titulo || "")) return { rotulo: "Minuta (não publicada)", classe: "minuta", dica: "Sem número nem publicação: não tem força normativa." };
+    if (m.derivadoDe && m.norma) {
+      if (alterado(m.norma)) return { rotulo: "Texto de 2019; dispositivo alterado depois", classe: "alterada", dica: v + limite };
+      return { rotulo: "Texto original de 2019 (não consolidado)", classe: "nao-verificada", dica: v + limite };
     }
-    return { rotulo: "Situação não registrada", classe: "nao-verificada" };
+    if (m.tipo === "apoio") return { rotulo: "Material de apoio (não normativo)", classe: "apoio", dica: "Interpretação de terceiros. Não serve, sozinho, como fundamento." };
+    if (m.tipo === "procedimento") return { rotulo: "Orientação operacional (manual/roteiro)", classe: "procedimento", dica: "Explica como fazer no sistema. Não cria nem altera regra." };
+    if (m.tipo === "norma") {
+      if (alterado(d && d.norma)) return { rotulo: "Vigente, com alteração conhecida", classe: "alterada", dica: v + limite };
+      if (/^vigente/i.test(v)) return { rotulo: "Vigente segundo a base", classe: "vigente", dica: v + limite };
+      return { rotulo: "Vigência não verificada", classe: "nao-verificada", dica: v + limite };
+    }
+    return { rotulo: "Situação não registrada", classe: "nao-verificada", dica: "Fonte sem registro de tipo ou vigência na base." };
   }
   function tituloFonte(source) {
     return meta(source).titulo || source;
@@ -1244,7 +1271,110 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return out;
   }
 
-  window.DIOAC_CORE = { versaoBase: info.version, ATOS, parseRef, parseDatas, dispositivo, alteracoes, redacaoAplicavel, statusFonte, tituloFonte, localizacao, referencia, prazos, intervalo, alertas, byId, fmt, CAL2027, CAL2026 };
+  /* ---------- 8. natureza, hierarquia e citação ---------- */
+  const CONSELHOS = /CONSUN|CONSEPE|CONSAD/;
+  function natureza(source) {
+    const m = meta(source);
+    if (source === CAL2027 || /minuta/i.test(m.titulo || "")) return "minuta";
+    if (m.derivadoDe && m.norma) return "texto-norma";
+    if (m.tipo === "norma") return "norma";
+    if (m.tipo === "procedimento") return "procedimento";
+    return "apoio";
+  }
+  /* Níveis 1 (lei federal) e 2 (Estatuto e Regimento Geral) não têm texto na base. */
+  const NIVEIS = {
+    conselho: { nivel: 3, rotulo: "Resolução de conselho superior" },
+    proreitoria: { nivel: 4, rotulo: "Ato de pró-reitoria (instrução normativa, nota técnica)" },
+    procedimento: { nivel: 5, rotulo: "Orientação operacional (manual, roteiro)" },
+    minuta: { nivel: 6, rotulo: "Minuta não publicada (sem força normativa)" },
+    apoio: { nivel: 7, rotulo: "Material de apoio (interpretação de terceiros)" },
+  };
+  function hierarquia(source) {
+    const n = natureza(source), m = meta(source);
+    if (n === "norma" || n === "texto-norma") return CONSELHOS.test((m.orgao || "") + " " + (m.titulo || "")) ? NIVEIS.conselho : NIVEIS.proreitoria;
+    return NIVEIS[n] || NIVEIS.apoio;
+  }
+  function normativa(source) {
+    const n = natureza(source);
+    return n === "norma" || n === "texto-norma";
+  }
+  function atoDe(source) {
+    const m = meta(source);
+    return m.derivadoDe ? meta(m.derivadoDe) : m;
+  }
+  /* Citação formal: ato (assunto), dispositivo, localização. Só para fontes normativas. */
+  function citacao(d) {
+    if (!d) return "";
+    const loc = localizacao(d);
+    if (!normativa(d.source)) return tituloFonte(d.source) + (loc ? ", " + loc : "");
+    const a = atoDe(d.source);
+    const arts = (d.arts || []).slice(0, 3);
+    return (a.titulo || d.source) + (a.assunto ? " (" + a.assunto + ")" : "") + (arts.length ? ", art. " + arts.join(", ") : "") + (loc ? ", " + loc : "") + (natureza(d.source) === "texto-norma" ? " — redação original de 2019" : "");
+  }
+
+  /* ---------- 9. resumo da verificação (protocolo de incerteza) ---------- */
+  const TITULOS = {
+    conferido: "Dispositivo conferido no texto do ato",
+    "conferido-alterado": "Dispositivo conferido, mas alterado depois: confira qual redação se aplica",
+    parcial: "Artigo localizado; trecho pedido não confirmado",
+    indicios: "Há atos normativos entre os trechos, sem dispositivo conferido",
+    "sem-norma": "Sem fundamento normativo na base",
+    "sem-ato": "Ato fora da base: não é possível conferir",
+    "sem-resultado": "Nada encontrado na base",
+  };
+  const TEMAS_CASO = /trancamento|readmiss|aproveit|cancelamento de inscri|exerc[ií]cios? domiciliar/i;
+  function verificacao(query, hits, direct) {
+    const linhas = [], limites = [], proximos = [];
+    const entradas = (hits || []).map((h) => h.entry || h);
+    const ref = direct ? direct.ref : parseRef(query);
+    const normativos = entradas.filter((d) => normativa(d.source));
+    const conferido = !!(direct && direct.encontrado && direct.conferido);
+    const atos = [];
+    const fontesVig = [];
+    if (direct && direct.encontrado) fontesVig.push(direct.fonte);
+    normativos.forEach((d) => {
+      const fonte = meta(d.source).derivadoDe || d.source;
+      const t = atoDe(d.source).titulo || d.source;
+      if (!atos.includes(t) && !(conferido && direct.ato && t === atoDe(direct.fonte).titulo)) atos.push(t);
+      if (!fontesVig.includes(fonte)) fontesVig.push(fonte);
+    });
+    let situacao = null;
+    if (ref && ref.ato && !ref.ato.key && ref.ato.especie !== "calendario") {
+      situacao = "sem-ato";
+      limites.push(ref.ato.citadoAusente ? "\"" + ref.ato.citadoAusente.ato + "\" é citado em fontes da base, mas o texto dele não está nela. Não dá para conferir o que o ato diz, nem se está vigente." : "O ato mencionado não está na base. Não dá para conferir o que ele diz, nem se está vigente.");
+      proximos.push("Envie o texto oficial do ato para inclusão na base, ou confira-o diretamente no Boletim de Serviço ou no SEI.");
+    } else if (conferido) {
+      situacao = "conferido";
+      linhas.push("Dispositivo: " + direct.rotulo + ". O texto literal aparece logo abaixo, separado de qualquer interpretação.");
+    } else if (direct && direct.encontrado) {
+      situacao = "parcial";
+      limites.push("O artigo foi localizado, mas o parágrafo, inciso ou alínea pedido não foi confirmado no texto. Não use o trecho como fundamento sem ler o artigo completo.");
+    } else if (direct && direct.notas.length) {
+      limites.push(direct.notas[0]);
+    }
+    if (!situacao) situacao = atos.length ? "indicios" : entradas.length ? "sem-norma" : "sem-resultado";
+    if (atos.length) linhas.push((conferido ? "Outros atos normativos" : "Atos normativos") + " entre os trechos recuperados: " + atos.join("; ") + ".");
+    if (!conferido && atos.length) limites.push("Nenhum dispositivo foi pedido ou conferido. Os trechos foram escolhidos por semelhança de palavras, e a busca não garante que eles respondam à pergunta. Leia o dispositivo completo antes de concluir.");
+    if (situacao === "sem-norma") limites.push("Nenhum ato normativo da base respalda diretamente esta consulta. Os trechos abaixo são orientação operacional ou material de apoio e não servem, sozinhos, como fundamento.");
+    const vig = fontesVig.map((s) => { const m = meta(s); return m.vigencia ? (m.titulo || s) + ": " + String(m.vigencia).replace(/\.\s*$/, "") + "." : (m.titulo || s) + ": vigência não registrada."; });
+    if (vig.length) linhas.push("Vigência registrada na base. " + vig.join(" "));
+    if (direct && direct.alteracoes && direct.alteracoes.length) {
+      const alt = direct.alteracoes[0];
+      linhas.push("Alteração conhecida: " + alt.por + ", em vigor desde " + fmt(alt.vigenciaInicio || alt.data) + ". " + (direct.aplicacao ? direct.aplicacao.nota : ""));
+      if (situacao === "conferido") situacao = "conferido-alterado";
+      if (direct.aplicacao && direct.aplicacao.aplicavel === "indefinida") proximos.push("Informe a data do fato (por exemplo, \"deferido em 10/05/2026\") para saber qual redação se aplica.");
+    }
+    if (ref && !ref.ato && direct && direct.encontrado) limites.push("O ato não foi informado, então considerei a Res. 1.892/2019-CONSEPE. Se a pergunta for sobre outra norma, inclua o número dela.");
+    if (entradas.some((d) => natureza(d.source) === "minuta")) limites.push("Há trecho de minuta não publicada (Calendário 2027). Minuta não tem força normativa: confirme a publicação antes de orientar.");
+    if (atos.length && entradas.some((d) => !normativa(d.source))) linhas.push("Hierarquia: se um manual, roteiro ou material de apoio divergir do ato normativo, prevalece o ato. Entre atos, prevalece o de maior hierarquia e, no mesmo nível, o mais recente sobre o mesmo assunto.");
+    limites.push("A base não verifica revogação tácita nem alterações publicadas depois de " + fmt(DATA_BASE) + ". Confira no texto oficial vigente (Boletim de Serviço e SEI da UFMA).");
+    if (conferido || atos.length) proximos.push("Abra o documento de origem e leia o dispositivo inteiro, com parágrafos, exceções e prazos.");
+    if (situacao === "sem-norma" || situacao === "sem-resultado") proximos.push("Refaça a consulta com o artigo e o ato (por exemplo, \"art. 125 da Res. 1.892/2019\") ou consulte a unidade competente.");
+    if (TEMAS_CASO.test(query || "")) proximos.push("Use \"Analisar como caso\" para conferir requisitos, prazos e documentos com os dados do estudante.");
+    return { situacao, titulo: TITULOS[situacao], linhas, limites, proximos };
+  }
+
+  window.DIOAC_CORE = { versaoBase: info.version, ATOS, parseRef, parseDatas, dispositivo, alteracoes, redacaoAplicavel, statusFonte, tituloFonte, localizacao, referencia, prazos, intervalo, alertas, byId, fmt, CAL2027, CAL2026, DATA_BASE, natureza, hierarquia, normativa, citacao, verificacao };
 })();
 
 </script>
@@ -1548,9 +1678,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
   function renderCaseAnalysis(query, hits) {
     const a = analyzeCase(query, hits);
+    const C = window.DIOAC_CORE;
+    const ehNorma = (d) => (C && C.normativa ? C.normativa(d.source) : srcMeta(d.source).tipo === "norma");
+    /* "Fundamentação normativa" só recebe texto de ato normativo; o resto vai para leitura de apoio */
     const groups = [
-      ["Fundamentação normativa", a.norms],
-      ["Interpretação para a situação", a.interpretations],
+      ["Fundamentação normativa", a.norms.filter(ehNorma)],
+      ["Leitura de material de apoio (não é texto normativo)", a.norms.filter((d) => !ehNorma(d))],
+      ["Interpretação (não é texto da norma)", a.interpretations],
       ["Prazo ou condição temporal", a.periods],
       ["Exceções e requisitos especiais", a.exceptions],
       ["Ação recomendada e unidade competente", a.actions],
@@ -1562,7 +1696,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     head.className = "result-head";
     const title = document.createElement("div");
     title.className = "result-section";
-    title.textContent = "Análise estruturada do tema";
+    title.textContent = "Leitura do tema na base";
     const ref = document.createElement("div");
     ref.className = "citation";
     ref.textContent = a.root || "tema relacionado";
@@ -1579,12 +1713,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       items.forEach((d) => {
         if (srcMeta(d.source).tipo === "apoio") usesSupport = true;
         const p = document.createElement("p");
+        const nat = C && C.natureza ? C.natureza(d.source) : "";
+        const tag = document.createElement("span");
+        tag.className = "nat-tag " + nat;
+        tag.textContent = nat === "norma" || nat === "texto-norma" ? "Texto normativo" : nat === "procedimento" ? "Orientação operacional" : nat === "minuta" ? "Minuta" : "Material de apoio";
+        content.appendChild(tag);
         const full = viewText(d).replace(/\s+/g, " ").trim();
         p.textContent = (full.length > 1500 ? full.slice(0, 1490).replace(/\s+\S*$/, "") + "…" : full) + " [" + displayRef(d) + "]";
         content.appendChild(p);
       });
     });
-    const miss = groups.filter((g) => !g[1].length).map((g) => g[0]);
+    const miss = groups.filter((g) => !g[1].length && !/^Leitura de material/.test(g[0])).map((g) => g[0]);
     if (miss.length) {
       const p = document.createElement("p");
       p.className = "muted-note";
@@ -1594,7 +1733,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (usesSupport) {
       const p = document.createElement("p");
       p.className = "muted-note";
-      p.textContent = "Parte desta análise vem de material de apoio, que não é ato normativo. Confira nos dispositivos listados abaixo.";
+      p.textContent = "Parte desta leitura vem de material de apoio, que é interpretação de terceiros e não ato normativo. Cada afirmação precisa ser conferida no dispositivo citado.";
       content.appendChild(p);
     }
     panel.appendChild(content);
@@ -1674,12 +1813,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const sc = document.createElement("span");
       sc.className = "status-chip " + st.classe;
       sc.textContent = st.rotulo;
+      if (st.dica) sc.title = st.dica;
       chips.appendChild(sc);
     }
     if (chips.childNodes.length) label.appendChild(chips);
     const ref = document.createElement("div");
     ref.className = "citation";
-    ref.textContent = displayRef(d);
+    const C = window.DIOAC_CORE;
+    const citado = C && C.citacao && C.normativa(d.source) ? C.citacao(d) : "";
+    ref.textContent = citado || displayRef(d);
+    ref.title = displayRef(d);
     head.append(label, ref);
     const text = document.createElement("div");
     text.className = "result-excerpt";
@@ -1688,7 +1831,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     card.append(head, text);
     const note = amendNote(d);
     if (note) card.appendChild(note);
-    card.appendChild(copyButton(() => (full ? body : excerpt(viewText(d))) + "\n\nFonte: " + displayRef(d)));
+    card.appendChild(copyButton(() => (full ? body : excerpt(viewText(d))) + "\n\nFonte: " + (citado ? citado + " (" + d.source + ")" : displayRef(d))));
     return card;
   }
   function lookupArticle(q) {
@@ -1703,7 +1846,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function renderDirect(r) {
     const C = window.DIOAC_CORE;
     const wrap = el("div", "direct-block");
-    wrap.appendChild(el("div", "direct-title", r.encontrado ? "Dispositivo localizado" : "Busca por dispositivo"));
+    wrap.appendChild(el("div", "direct-title", r.encontrado ? "Texto literal do dispositivo" : "Busca por dispositivo"));
     if (r.rotulo) wrap.appendChild(el("div", "direct-ref", r.rotulo));
     if (r.encontrado) {
       const conf = el("div", "direct-conf " + (r.conferido ? "ok" : "warn"), r.conferido ? "Correspondência conferida no texto do ato." : "Correspondência não confirmada: confira antes de usar como fundamento.");
@@ -1713,7 +1856,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       wrap.appendChild(quote);
       const st = r.situacao || C.statusFonte(r.fonte, r.chunks[0]);
       const meta = el("div", "direct-meta");
-      meta.appendChild(el("span", "status-chip " + st.classe, st.rotulo));
+      const chipSt = el("span", "status-chip " + st.classe, st.rotulo);
+      if (st.dica) chipSt.title = st.dica;
+      meta.appendChild(chipSt);
       meta.appendChild(el("span", "", "Fonte: " + C.tituloFonte(r.fonte) + (r.pagina ? ", p. " + r.pagina : "") + " (" + r.fonte + ")"));
       wrap.appendChild(meta);
     }
@@ -1744,11 +1889,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (r.encontrado) wrap.appendChild(copyButton(() => r.rotulo + "\n" + (r.soNaNova && r.alteracoes[0] ? r.alteracoes[0]._trechoNovo : r.trecho) + "\n\nFonte: " + r.fonte + (r.pagina ? ", p. " + r.pagina : "")));
     return wrap;
   }
+  function renderVerificacao(query, hits, direct) {
+    const C = window.DIOAC_CORE;
+    if (!C || !C.verificacao) return null;
+    const v = C.verificacao(query, hits, direct);
+    const box = el("section", "verif-box " + v.situacao);
+    box.setAttribute("aria-label", "Resumo da verificação");
+    box.appendChild(el("div", "block-kicker", "Resumo da verificação"));
+    box.appendChild(el("div", "verif-title", v.titulo));
+    if (v.linhas.length) {
+      const ul = el("ul", "verif-list");
+      v.linhas.forEach((t) => ul.appendChild(el("li", "", t)));
+      box.appendChild(ul);
+    }
+    if (v.limites.length) {
+      box.appendChild(el("div", "verif-sub", "Limites desta resposta"));
+      const ul = el("ul", "verif-list limites");
+      v.limites.forEach((t) => ul.appendChild(el("li", "", t)));
+      box.appendChild(ul);
+    }
+    return { box, v };
+  }
   function renderAlerts(query, hits) {
     if (!window.DIOAC_CORE) return null;
     const list = window.DIOAC_CORE.alertas(query, hits);
     if (!list.length) return null;
     const box = el("div", "alert-list");
+    box.appendChild(el("div", "block-kicker", "Condições, exceções e divergências"));
     list.forEach((a) => {
       const it = el("div", "alert-item " + a.tipo);
       it.appendChild(el("b", "", a.titulo));
@@ -1793,10 +1960,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function renderResults(body, query, hits, direct) {
     body.innerHTML = '<div class="message-label">ASSISTENTE DIOAC</div><div class="bubble"></div>';
     const bubble = body.querySelector(".bubble");
-    const intro = document.createElement("p");
-    intro.className = "answer-intro";
-    intro.textContent = "Trechos encontrados na base. Confira o contexto no documento de origem antes de orientar.";
-    bubble.appendChild(intro);
+    const verif = renderVerificacao(query, hits, direct);
+    if (verif) bubble.appendChild(verif.box);
     const meta = document.createElement("div");
     meta.className = "answer-meta";
     meta.innerHTML = '<span class="mini-dot"></span>' + hits.length + " referências relevantes · busca local";
@@ -1808,12 +1973,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (panel) bubble.appendChild(panel);
     const list = document.createElement("div");
     list.className = "result-list";
-    hits.forEach((hit) => list.appendChild(buildCard(hit.entry, false)));
+    const C = window.DIOAC_CORE;
+    const nivel = (h) => (C && C.hierarquia ? C.hierarquia(h.entry.source).nivel : 9);
+    const ordenados = hits.map((h, i) => [h, i]).sort((x, y) => nivel(x[0]) - nivel(y[0]) || x[1] - y[1]).map((x) => x[0]);
+    if (ordenados.length) list.appendChild(el("div", "block-kicker", "Trechos recuperados: atos normativos primeiro, depois orientação operacional e material de apoio"));
+    ordenados.forEach((hit) => list.appendChild(buildCard(hit.entry, false)));
     bubble.appendChild(list);
+    if (verif && verif.v.proximos.length) {
+      const nx = el("section", "next-steps");
+      nx.appendChild(el("div", "block-kicker", "Próximos passos"));
+      const ol = el("ol", "");
+      verif.v.proximos.forEach((t) => ol.appendChild(el("li", "", t)));
+      nx.appendChild(ol);
+      bubble.appendChild(nx);
+    }
     const note = document.createElement("div");
     note.className = "safety-note";
     note.textContent =
-      "A busca recupera conteúdo dos arquivos carregados e não substitui a conferência do calendário vigente, da norma oficial ou da análise da unidade competente.";
+      "Consulta orientativa: não é parecer jurídico e não vincula a decisão. Confira o texto oficial vigente da UFMA (Boletim de Serviço, SEI) e a análise da unidade competente antes de decidir.";
     bubble.appendChild(note);
     actionBar(bubble, query, hits, direct);
     registroButton(bubble, query, hits);
@@ -1834,7 +2011,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         direct = lookupArticle(query);
       if (!hits.length && !(direct && (direct.encontrado || direct.notas.length))) {
         body.innerHTML =
-          '<div class="message-label">ASSISTENTE DIOAC</div><div class="bubble"><p class="empty-result">Não encontrei um trecho com correspondência suficiente. Tente informar o procedimento, o número do artigo, o menu do SIGAA ou a data/período que procura.</p></div>';
+          '<div class="message-label">ASSISTENTE DIOAC</div><div class="bubble"><p class="empty-result">Não encontrei trecho com correspondência suficiente na base. Sem trecho não há fundamento para orientar, então não arrisco uma resposta. Tente informar o artigo e o ato (por exemplo, &quot;art. 125 da Res. 1.892/2019&quot;), o procedimento, o menu do SIGAA ou o semestre.</p></div>';
         registroButton(body.querySelector(".bubble"), query, []);
       } else renderResults(body, query, hits, direct);
       sendButton.disabled = false;
@@ -3016,6 +3193,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     d.refs = sel.fundamentos.map((f) => refDe(f, sel.baseVersion));
     if (sel.condicionada) d.avisos.push("Análise condicionada: " + (sel.pend.length ? sel.pend.length + " pendência(s) registrada(s) na análise." : "há requisitos em dúvida."));
     if (sel.fundamentos.some((f) => f.minuta)) d.avisos.push("Há prazo previsto em minuta não publicada do Calendário 2027. Confirme a publicação antes de assinar.");
+    d.avisos.push("Antes de assinar, confira no texto oficial a vigência e a redação atual de cada dispositivo citado: a base (versão " + (C ? C.versaoBase : "") + ") não verifica revogações nem alterações posteriores.");
     carregar(d);
   }
   function deConsulta(query, hits, direct) {
@@ -3028,11 +3206,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     (hits || []).slice(0, 5).forEach((h) => {
       const e = h.entry, st = C.statusFonte(e.source, e);
-      refs.push({ texto: (e.section || e.source).replace(/\s+/g, " ").slice(0, 160), fonte: e.source, local: C.localizacao(e), situacao: st.rotulo, aviso: e.source === C.CAL2027 ? "Prazo previsto em minuta não publicada do Calendário 2027; confirme a publicação." : "", minuta: e.source === C.CAL2027, versao: C.versaoBase });
+      refs.push({ texto: (C.citacao ? C.citacao(e) : e.section || e.source).replace(/\s+/g, " ").slice(0, 200), fonte: e.source, local: C.localizacao(e), situacao: st.rotulo, aviso: e.source === C.CAL2027 ? "Prazo previsto em minuta não publicada do Calendário 2027; confirme a publicação." : "", minuta: e.source === C.CAL2027, versao: C.versaoBase });
     });
     d.refs = refs;
     d.campos.assunto = query.slice(0, 140);
     if (refs.some((r) => r.minuta)) d.avisos.push("Há prazo previsto em minuta não publicada do Calendário 2027. Confirme a publicação antes de assinar.");
+    if (!refs.some((r) => C.normativa && C.normativa(r.fonte))) d.avisos.push("Nenhuma referência deste rascunho é ato normativo: não há fundamento normativo conferido para a decisão.");
+    d.avisos.push("Antes de assinar, confira no texto oficial a vigência e a redação atual de cada dispositivo citado: a base (versão " + (C ? C.versaoBase : "") + ") não verifica revogações nem alterações posteriores.");
     carregar(d);
   }
 

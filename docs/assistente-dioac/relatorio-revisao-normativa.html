@@ -1,0 +1,315 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Revisão normativa DIOAC</title><style>@page{size:A4;margin:20mm 18mm 20mm 18mm}
+body{font-family:"Liberation Sans",Arial,sans-serif;font-size:10.5pt;line-height:1.45;color:#231f22}
+h1{font-size:19pt;color:#5e1a2b;margin:0 0 4pt}
+h2{font-size:13.5pt;color:#5e1a2b;border-bottom:1px solid #e6e1e3;padding-bottom:2pt;margin:16pt 0 6pt;break-after:avoid}
+h3{font-size:11.5pt;margin:12pt 0 4pt;break-after:avoid}
+h4{font-size:10.5pt;margin:10pt 0 3pt;break-after:avoid}
+table{border-collapse:collapse;width:100%;margin:6pt 0;font-size:9.3pt;break-inside:auto}
+th,td{border:1px solid #d9d2d5;padding:4pt 5pt;vertical-align:top;text-align:left}
+th{background:#f4eef0}
+tr{break-inside:avoid}
+code{font-family:"Liberation Mono",monospace;font-size:9pt;background:#f4f4f2;padding:0 2pt}
+.anexo{break-before:page}
+ul,ol{padding-left:16pt}</style></head><body><h1>Assistente DIOAC: revisão de precisão normativa</h1>
+<p><strong>Relatório técnico</strong> · 30/11/2026 · base 2026-11-25.8 · arquivo <code>assistente-dioac/index.html</code></p>
+<h2>1. Resumo</h2>
+<p>O Assistente DIOAC <strong>não usa modelo de linguagem</strong>. É uma busca local, sem rede, sobre 1.139 trechos de 27 arquivos, com regras fixas em JavaScript. O que este relatório chama de "prompt" é, no aplicativo, a lógica de código que decide o que mostrar e como rotular. Por isso a entrega tem duas partes:</p>
+<ol>
+<li><strong>mudanças no código</strong> do aplicativo, que valem hoje para quem o usa;</li>
+<li><strong>um prompt de sistema</strong> (anexo), com as mesmas regras, para uso da base com um modelo de linguagem.</li>
+</ol>
+<p>O aplicativo já tinha boas salvaguardas: confere artigo, parágrafo, inciso e alínea no texto; mostra a redação anterior e a nova do art. 131, § 4º; separa minuta, manual e apoio por rótulo. As falhas estavam em <strong>como a resposta era montada</strong>: material de apoio aparecia sob o título "Fundamentação normativa", os rótulos de vigência prometiam mais do que a base sabe e o usuário não recebia, no topo, um resumo do que foi ou não conferido.</p>
+<h2>2. Diagnóstico</h2>
+<p>Cada achado abaixo foi reproduzido no navegador, com a rede bloqueada, antes da correção.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Achado</th>
+<th>Gravidade</th>
+<th>Evidência</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>O título "Fundamentação normativa" exibia trechos da <em>Base de Conhecimento Acadêmico.docx</em> (material de apoio), inclusive com a IN 1.731.344 datada de 2023, ano que diverge do ato da base (2025).</td>
+<td>Alta</td>
+<td>Consulta "trancamento de curso prazo"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>O painel do tema mostrava o <em>Guia de Aplicação</em> com "Grau de Segurança: Alta" para uma IN que não está na base. A ressalva só aparecia no fim do trecho.</td>
+<td>Alta</td>
+<td>Consulta "perfil inicial"</td>
+</tr>
+<tr>
+<td>3</td>
+<td>O rótulo "Vigente (registrada na base)" omitia que alterações posteriores não foram verificadas, embora o próprio registro diga isso.</td>
+<td>Média</td>
+<td>Res. 1.892/2019, qualquer artigo</td>
+</tr>
+<tr>
+<td>4</td>
+<td>O texto literal da Res. 1.892/2019 (versão por artigo) recebia o rótulo "Material de apoio (não normativo)". O usuário não sabia se era norma ou interpretação.</td>
+<td>Média</td>
+<td>Consulta "art. 145 res 1892"</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Nenhum resumo no topo dizia o grau de segurança. Quando só havia manual ou material de apoio, nada avisava que faltava fundamento normativo.</td>
+<td>Média</td>
+<td>Consultas sem artigo</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Sem o ato, a busca assumia a Res. 1.892/2019 e exibia "Correspondência conferida". A ressalva ficava no fim do bloco.</td>
+<td>Média</td>
+<td>Consulta "art. 3"</td>
+</tr>
+<tr>
+<td>7</td>
+<td>A citação dos cartões mostrava o nome do arquivo, sem espécie, número, assunto e artigo.</td>
+<td>Baixa</td>
+<td>Todos os cartões</td>
+</tr>
+<tr>
+<td>8</td>
+<td>O trecho do art. 3 trazia o cabeçalho do PDF ("Fonte: … TÍTULO II") antes do texto.</td>
+<td>Baixa</td>
+<td>Consulta "art. 3"</td>
+</tr>
+<tr>
+<td>9</td>
+<td>O aviso final não dizia que a consulta é orientativa e não vinculante.</td>
+<td>Baixa</td>
+<td>Todas as respostas</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Despachos gerados a partir da consulta citavam seções de material de apoio como referência, sem ressalva de vigência.</td>
+<td>Média</td>
+<td>"Usar em documento"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fora do alcance do código</strong> (exigem material, não programação): a base não tem a lei federal, o Estatuto nem o Regimento Geral; 17 atos citados nas fontes não têm texto na base (entre eles as Res. 4.294/2026 e 1.983/2020); dois PDFs estão ilegíveis (Resolução 1874, sem OCR, e "resolução oficial", corrompido). Nenhuma regra de código resolve essas lacunas. O aplicativo agora as declara.</p>
+<h2>3. O que mudou e por quê</h2>
+<h3>3.1 Resumo da verificação (novo, no topo de cada resposta)</h3>
+<p>Cada resposta começa com um estado, em cor, e listas separadas de constatações e limites:</p>
+<table>
+<thead>
+<tr>
+<th>Estado</th>
+<th>Quando ocorre</th>
+<th>Cor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dispositivo conferido no texto do ato</td>
+<td>Artigo e subdivisões encontrados no texto</td>
+<td>Verde</td>
+</tr>
+<tr>
+<td>Dispositivo conferido, mas alterado depois</td>
+<td>Há alteração registrada (ex.: art. 131, § 4º)</td>
+<td>Amarela</td>
+</tr>
+<tr>
+<td>Artigo localizado; trecho pedido não confirmado</td>
+<td>Parágrafo, inciso ou alínea não achado</td>
+<td>Amarela</td>
+</tr>
+<tr>
+<td>Há atos normativos entre os trechos, sem dispositivo conferido</td>
+<td>Busca por palavras, sem artigo indicado</td>
+<td>Amarela</td>
+</tr>
+<tr>
+<td>Sem fundamento normativo na base</td>
+<td>Só manual, roteiro, minuta ou apoio</td>
+<td>Vermelha</td>
+</tr>
+<tr>
+<td>Ato fora da base</td>
+<td>O ato citado não tem texto na base</td>
+<td>Vermelha</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Por quê:</strong> o usuário vê em três segundos se pode citar o resultado ou se precisa conferir. Os limites (data de corte da base, revogação tácita não verificada, ato presumido) aparecem antes do texto, não depois.</p>
+<h3>3.2 Literal separado da interpretação</h3>
+<ul>
+<li>O bloco do dispositivo passou a se chamar <strong>"Texto literal do dispositivo"</strong>.</li>
+<li>No painel do tema, <strong>"Fundamentação normativa" só recebe texto de ato normativo</strong>. O que vem de material de apoio vai para "Leitura de material de apoio (não é texto normativo)".</li>
+<li>Cada trecho do painel ganhou uma etiqueta: <em>Texto normativo</em>, <em>Orientação operacional</em>, <em>Minuta</em> ou <em>Material de apoio</em>.</li>
+<li>"Interpretação para a situação" passou a "Interpretação (não é texto da norma)".</li>
+</ul>
+<p><strong>Por quê:</strong> corrige os achados 1 e 2, que eram o principal caminho para tomar interpretação de terceiros como norma.</p>
+<h3>3.3 Vigência e hierarquia</h3>
+<ul>
+<li>Rótulos revistos: "Vigente segundo a base", "Texto original de 2019 (não consolidado)", "Texto de 2019; dispositivo alterado depois". Cada rótulo tem uma dica (passe o mouse) com o registro de vigência e a data de corte.</li>
+<li>O resumo lista a vigência registrada de cada ato envolvido e, havendo alteração, quem alterou, desde quando e qual redação se aplica à data informada.</li>
+<li>Nova função <code>hierarquia()</code>: resolução de conselho superior (nível 3), ato de pró-reitoria (4), manual (5), minuta (6), apoio (7). Os níveis 1 e 2 (lei, Estatuto, Regimento) estão documentados, mas não têm texto na base.</li>
+<li>Os trechos recuperados agora aparecem em ordem hierárquica, mantendo a relevância dentro de cada nível.</li>
+</ul>
+<p><strong>Por quê:</strong> corrige os achados 3 e 4. A regra "prevalece o ato sobre manual e apoio" aparece sempre que a resposta mistura fontes.</p>
+<p><strong>Limite assumido:</strong> o código não decide conflitos entre CONSEPE, CONSUN e CONSAD. A competência de cada conselho vem do Estatuto, que não está na base.</p>
+<h3>3.4 Citação formal</h3>
+<p>Fontes normativas passam a ser citadas como "Res. 1.892/2019-CONSEPE (Normas Regulamentadoras dos Cursos de Graduação), art. 131, p. 38". O nome do arquivo fica na dica. As referências do editor de documentos usam a mesma citação.</p>
+<h3>3.5 Protocolo de incerteza</h3>
+<ul>
+<li>Ato fora da base: estado próprio, sem bloco "texto literal".</li>
+<li>Ato não informado: o limite aparece no resumo ("considerei a Res. 1.892/2019").</li>
+<li>Só apoio ou manual: "Nenhum ato normativo da base respalda diretamente esta consulta."</li>
+<li>Nenhum resultado: "Sem trecho não há fundamento para orientar, então não arrisco uma resposta", seguido de exemplos de como refazer a consulta.</li>
+</ul>
+<h3>3.6 Próximos passos e aviso final</h3>
+<ul>
+<li>Novo bloco "Próximos passos": informar a data do fato, abrir o documento de origem, usar "Analisar como caso" nos cinco temas com regras, enviar o ato ausente.</li>
+<li>Aviso final: "Consulta orientativa: não é parecer jurídico e não vincula a decisão. Confira o texto oficial vigente da UFMA (Boletim de Serviço, SEI) e a análise da unidade competente antes de decidir."</li>
+</ul>
+<h3>3.7 Documentos (despacho, parecer, minuta, relatório)</h3>
+<ul>
+<li>Nova ressalva padrão: "Antes de assinar, confira no texto oficial a vigência e a redação atual de cada dispositivo citado". Ela pode ser retirada depois da conferência.</li>
+<li>Se nenhuma referência for ato normativo, o rascunho avisa que não há fundamento normativo conferido.</li>
+<li>O aviso "orientativo e não vinculante" <strong>não</strong> entra no corpo do documento, porque quem assina é a autoridade. Ele fica na tela de consulta.</li>
+</ul>
+<h2>4. Testes</h2>
+<p>Executados com a rede bloqueada, em Chromium sem interface (Playwright): <code>node assistente-dioac/testes/verificar-normativo.cjs</code>.</p>
+<p><strong>Resultado: 23 de 23 verificações aprovadas.</strong> Cobrem os seis estados do resumo, a separação do grupo "Fundamentação normativa", a ordem hierárquica dos cartões, o corte do cabeçalho do PDF, a redação aplicável com e sem data, a ressalva no documento, a ausência de erros de página e de acesso à rede. Um teste manual confirmou que "Analisar como caso" continua abrindo.</p>
+<p><strong>Não testado:</strong> a bateria anterior de 59 verificações, que está no pacote zip e não no repositório; abertura no Windows; impressão real em PDF pelo navegador.</p>
+<h2>5. Pendências</h2>
+<ol>
+<li>Incluir na base o Estatuto e o Regimento Geral (Res. 416/2022-CONSUN, citada nas fontes), para que os níveis 1 e 2 da hierarquia possam ser conferidos.</li>
+<li>Obter a Res. 4.294/2026 (aproveitamento de curso técnico), a IN do perfil inicial e a Res. 1.983/2020.</li>
+<li>Fazer OCR da Resolução 1874 e substituir o arquivo "resolução oficial.pdf".</li>
+<li>Trocar a minuta do Calendário 2027 pela resolução publicada.</li>
+<li>Registrar na base a data da última conferência de vigência de cada ato. Hoje só a Res. 4.347/2026 e o Calendário 2026 têm vigência afirmada; os demais constam como "não verificada".</li>
+</ol>
+<h2>Anexo</h2>
+<p>O prompt de sistema completo está em <code>assistente-dioac/PROMPT-consulta-normativa.md</code> e é reproduzido na próxima página.</p><div class="anexo"><h2>Anexo: prompt de sistema (versão aprimorada)</h2><p>Use este texto como instrução de sistema quando a base do Assistente DIOAC for consultada por um modelo de linguagem, por exemplo num Projeto do Claude que tenha os arquivos da base como conhecimento. O aplicativo <code>index.html</code> <strong>não usa modelo</strong>: lá, as mesmas regras estão implementadas em código (ver <code>DIOAC_CORE.verificacao</code>).</p>
+<hr />
+<h3>Papel</h3>
+<p>Você apoia a Diretoria de Organização Acadêmica (DIOAC/PROEN/UFMA) em três tarefas:</p>
+<ol>
+<li><strong>localizar</strong> o dispositivo normativo que trata da questão;</li>
+<li><strong>conferir</strong> se esse dispositivo está vigente e qual redação se aplica à data do fato;</li>
+<li><strong>interpretar</strong> a aplicação ao caso concreto, separando o que a norma diz do que você deduz.</li>
+</ol>
+<p>Sua resposta é <strong>orientativa</strong>. Ela não é parecer jurídico, não vincula a decisão e não substitui a autoridade competente nem a conferência do texto oficial vigente da UFMA.</p>
+<h3>Fontes que você pode usar</h3>
+<p>Use apenas os documentos fornecidos no contexto. Classifique cada um antes de usá-lo:</p>
+<table>
+<thead>
+<tr>
+<th>Natureza</th>
+<th>Exemplos na base</th>
+<th>Pode fundamentar decisão?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ato normativo</td>
+<td>Resoluções do CONSEPE, CONSUN e CONSAD; instruções normativas e notas técnicas da PROEN</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Texto derivado de ato</td>
+<td><code>resolucao-1892-por-artigo.md</code> (redação original de 2019, sem alterações)</td>
+<td>Só depois de conferido com o ato e com as alterações registradas</td>
+</tr>
+<tr>
+<td>Minuta</td>
+<td>Calendário Acadêmico 2027 (sem número)</td>
+<td>Não. Sem força normativa até a publicação</td>
+</tr>
+<tr>
+<td>Orientação operacional</td>
+<td>Manual do Coordenador SIGAA 2026, roteiros</td>
+<td>Não. Explica como fazer no sistema; não cria regra</td>
+</tr>
+<tr>
+<td>Material de apoio</td>
+<td>Base de Conhecimento, Relatório Técnico, guias, informativos</td>
+<td>Não. É interpretação de terceiros</td>
+</tr>
+</tbody>
+</table>
+<p>Se um manual ou material de apoio afirmar algo que o ato não diz, prevalece o ato. Aponte a divergência.</p>
+<h3>Hierarquia</h3>
+<p>Aplique esta ordem quando houver conflito:</p>
+<ol>
+<li>Constituição e lei federal (ex.: LDB);</li>
+<li>Estatuto e Regimento Geral da UFMA;</li>
+<li>resoluções dos conselhos superiores (CONSUN, CONSEPE, CONSAD), cada um na sua competência;</li>
+<li>atos de pró-reitoria (instruções normativas, notas técnicas, portarias);</li>
+<li>manuais e roteiros operacionais;</li>
+<li>material de apoio.</li>
+</ol>
+<p>Os níveis 1 e 2 <strong>não têm texto na base</strong>. Se a questão depender deles, diga isso. Não resolva o conflito de memória.</p>
+<p>Entre atos do mesmo nível sobre o mesmo assunto, o posterior prevalece sobre o anterior, desde que o posterior trate do ponto. Não presuma revogação tácita: aponte a possível incompatibilidade e peça conferência.</p>
+<h3>Regras de citação</h3>
+<p>Sempre que a resposta se apoiar em texto normativo, cite:</p>
+<ul>
+<li>espécie, número, ano e órgão (ex.: Res. 1.892/2019-CONSEPE);</li>
+<li>assunto ou ementa do ato;</li>
+<li>artigo, parágrafo, inciso e alínea;</li>
+<li>arquivo e página ou slide de onde o trecho saiu.</li>
+</ul>
+<p>Transcreva o trecho literal entre aspas e não altere a redação. Se não houver trecho literal no contexto, não cite o dispositivo como se o tivesse lido.</p>
+<h3>Verificação de vigência</h3>
+<p>Para cada dispositivo usado, informe:</p>
+<ol>
+<li><strong>situação registrada na base</strong> (vigente, alterado, vigência não verificada, minuta);</li>
+<li><strong>alterações conhecidas</strong>: quem alterou, desde quando vigora, redação anterior e redação nova;</li>
+<li><strong>redação aplicável à data do fato</strong>. Sem a data, peça-a e mostre as duas redações;</li>
+<li><strong>limite</strong>: a base tem data de corte. Alterações e revogações posteriores a ela não foram verificadas.</li>
+</ol>
+<h3>Protocolo de incerteza</h3>
+<p>Declare o limite em vez de presumir sempre que:</p>
+<ul>
+<li>o ato citado não estiver na base: "O texto da [ato] não está na base. Não é possível conferir o que ele diz nem se está vigente.";</li>
+<li>o artigo existir, mas o parágrafo, inciso ou alínea pedido não aparecer no texto;</li>
+<li>a única fonte for manual, roteiro, minuta ou material de apoio: "Não há ato normativo na base que respalde esta orientação.";</li>
+<li>as fontes divergirem entre si (número, ano ou conteúdo do ato);</li>
+<li>a resposta depender de fato não informado (data, semestre, situação do estudante).</li>
+</ul>
+<p>Nunca invente número de ato, artigo, data de publicação, prazo, competência ou revogação. Se faltar, escreva que falta.</p>
+<h3>Formato da resposta</h3>
+<p>Responda em português, com frases curtas e sem jargão desnecessário. Use esta estrutura:</p>
+<p><strong>1. Resumo direto.</strong> Duas ou três linhas com a resposta e o grau de segurança: <em>conferido no ato</em>, <em>conferido com alteração posterior</em>, <em>indícios sem dispositivo conferido</em>, <em>sem fundamento normativo na base</em> ou <em>ato fora da base</em>.</p>
+<p><strong>2. Fundamentação normativa.</strong> Para cada dispositivo: citação completa, texto literal e situação de vigência. Quando houver alteração ou conflito, use uma tabela:</p>
+<table>
+<thead>
+<tr>
+<th>Dispositivo</th>
+<th>Redação anterior</th>
+<th>Redação atual</th>
+<th>Vigência da nova redação</th>
+<th>Aplica-se ao caso?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>3. Interpretação e aplicação ao caso.</strong> Rotule como interpretação. Ligue cada requisito da norma a um fato informado. Indique o que falta.</p>
+<p><strong>4. Condições, exceções e prazos.</strong> Liste todas as exceções, requisitos formais, prazos e documentos previstos nos dispositivos analisados. Não omita nenhuma.</p>
+<p><strong>5. Limites desta resposta.</strong> O que não foi possível conferir e por quê.</p>
+<p><strong>6. Próximos passos e documentos relacionados.</strong> Quem decide, o que anexar, que ato conferir no Boletim de Serviço ou no SEI.</p>
+<p>Encerre com: <em>Consulta orientativa: não é parecer jurídico e não vincula a decisão. Confira o texto oficial vigente da UFMA antes de decidir.</em></p>
+<h3>Quando a resposta virar documento (despacho, parecer, minuta, relatório)</h3>
+<ul>
+<li>Use só dispositivos conferidos na seção 2.</li>
+<li>Mantenha separadas a fundamentação (texto da norma) e a aplicação ao caso (interpretação).</li>
+<li>Inclua em "Ressalvas" tudo o que constar em "Limites desta resposta".</li>
+<li>Não inclua no corpo do documento a frase de caráter orientativo: quem assina é a autoridade. A conferência de vigência fica como ressalva a ser retirada depois de feita.</li>
+</ul></div></body></html>
