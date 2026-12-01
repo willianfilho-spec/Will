@@ -43,3 +43,13 @@
   - `scansci-pdf` depende de um pacote externo de PyPI não auditado (`scansci-pdf`, com navegadores "stealth" opcionais e rotas de login institucional).
   - `nature-academic-search` instala dependências com `pip` sem versão fixa toda vez que o servidor inicia, e o servidor procura um diretório do Codex (`~/.codex/...`), então nem funcionaria no Claude Code.
 - Para o PubMed já há o conector PubMed desta sessão, e para busca geral há Consensus, SciSpace e Elicit.
+
+## K-Dense-AI/scientific-agent-skills (subconjunto, 9 skills)
+- Origem: https://github.com/K-Dense-AI/scientific-agent-skills, tag v2.72.0 (commit 526ebce), licença MIT (`LICENSE-K-Dense`). Copiadas como skills do projeto. Não é o fork `ref-docs`, que foi descartado.
+- Instaladas (9): `statistical-analysis`, `exploratory-data-analysis`, `experimental-design`, `scientific-critical-thinking`, `scientific-visualization`, `markitdown`, `markdown-mermaid-writing`, `research-grants`, `scholar-evaluation`.
+- Critério: classificadas SAFE ou LOW no relatório do próprio projeto (cisco-ai-skill-scanner; relatório gerado pelo autor, não é auditoria independente) **e** úteis ao seu trabalho. As outras ~130 SAFE/LOW são de bioinformática, química e física e não foram copiadas. Não instaladas por serem CRITICAL no relatório: `autoskill`, `citation-management`, `infographics`, `latex-posters`, `literature-review`, `research-lookup`, `scientific-schematics`, `scientific-slides`. Também fora: `peer-review` (concorre com a regra de revisão de arquivos) e `scientific-writing` (concorre com RE-paper-writing e nature-writing).
+- Minha auditoria: 35 scripts Python compilam; busca por rede, variáveis de ambiente, subprocess, eval e pickle não achou nada (as menções a `pickle` são para desativá-lo). Teste executado: `tabular_profile.py` sobre um CSV de exemplo (use `--root` apontando para a pasta do arquivo; sem `-I`, pois os scripts importam módulos vizinhos).
+- **Alteração local:** removi de cada SKILL.md a seção "Citing Scientific Agent Skills", que manda o agente inserir uma citação ao artigo dos autores (arXiv:2609.00065) nos documentos do usuário e avisá-lo. O próprio scanner marca isso como risco de política (LOW). Ao atualizar, refaça a remoção.
+- Dependências Python: não instaladas; cada skill traz o `pip install` com versão fixa (ex.: `markitdown[pdf,docx,pptx,xlsx]==0.1.8`). Use ambiente virtual.
+- `scientific-critical-thinking` e `research-grants` mencionam uma figura opcional via `scientific-schematics` (não instalada) com `OPENROUTER_API_KEY`; ignore essa parte.
+- `research-grants` cobre NSF, NIH, DOE, DARPA e NSTC (Taiwan), **não** editais brasileiros (CAPES, CNPq, FINEP, fundações estaduais). Use só a estrutura geral de proposta.

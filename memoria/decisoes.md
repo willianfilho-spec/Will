@@ -78,3 +78,11 @@ Formato: ID, data, decisão, justificativa, alternativas, consequências, status
 - Alternativas: instalar tudo como plugin (recusada: colisão de nome e risco); fixar a versão do `chrome-devtools-mcp` e instalar as de busca com autorização do usuário (aberta).
 - Consequências: CNKI e Web of Science seguem sem skill de busca. Removidos 24 MB de imagens PNG de `nature-figure` para não inchar o repositório público. Decisão pendente do usuário: se quer as seis, com versão do MCP fixada e ciência do risco de termos de uso.
 - Status: vigente. Origem: pedido do usuário e auditoria desta sessão; confiança: alta.
+
+## D-012 [2026-12-01] Subconjunto do K-Dense instalado; skills de busca em CNKI/WoS definitivamente fora
+- Decisão: copiar 9 skills do K-Dense-AI/scientific-agent-skills (tag v2.72.0, MIT) para `.claude/skills/`; **não** instalar as quatro skills de busca (cnki, wos, sd, pm) nem scansci-pdf e nature-academic-search. O usuário disse "não instale" e "não prossiga com isso" duas vezes.
+- Justificativa: pedido de instalar "o que for viável". Viáveis foram as classificadas SAFE/LOW no relatório do projeto e úteis ao trabalho do usuário (estatística, desenho de estudo, visualização, conversão para Markdown, diagramas, fomento). Preferi poucas a 140, para não encher o contexto com skills de bioinformática.
+- Alternativas: instalar o repositório inteiro (recusada: ruído e bloat); instalar `peer-review` e `scientific-writing` (recusadas: conflito com as regras já gravadas).
+- Consequências: removida de cada cópia a seção que mandava citar o artigo dos autores nos documentos do usuário. O relatório de segurança é do próprio autor, não independente. Testado: compilação de 35 scripts e execução de `tabular_profile.py`; as demais skills só foram lidas.
+- Status: vigente. Origem: pedido do usuário; confiança: alta.
+
