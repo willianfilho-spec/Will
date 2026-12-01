@@ -49,4 +49,6 @@ Limites: a regra não vale para revisão de código (use as skills de code revie
 | Limpar PDF, DOCX ou imagem antes de publicar neste repositório público | skill `limpar-metadados` (`tools/varrer-metadados.sh`); rode antes de commitar binários novos |
 | Gerar despacho, parecer ou minuta com observações em DOCX | skill `despacho-docx` (plugin `docx-editor`) |
 
-Busca em CNKI e Web of Science: o plugin `academic-research-skills` (Imbad0202) cobre parte; a versão de YuanyuanMa03 (MIT) **não está instalada**, porque o usuário escolheu a de Imbad0202 em 2026-12-01.
+Skills `nature-*` (YuanyuanMa03, MIT; D-011): `nature-writing` e `nature-polishing` para redigir e polir em inglês no estilo Nature, `nature-citation` para citações, `nature-response` para resposta a pareceristas, `nature-reader` para leitura bilíngue, `nature-data`, `nature-figure` (pergunta "Python ou R?"), `nature-paper2ppt`, `nature-paper-to-patent`. Elas são **opcionais**: a regra de revisão acima continua valendo, e `nature-reviewer` só entra quando o usuário pedir parecer no estilo Nature ou um segundo parecer.
+
+Busca em CNKI, Web of Science e ScienceDirect: **não instalada** (`cnki-search`, `wos-search`, `sd-search`, `pm-search`, `scansci-pdf`, `nature-academic-search`). Motivos em `.claude/skills/TERCEIROS.md`. Não instale essas seis sem autorização explícita do usuário.

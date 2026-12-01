@@ -3,6 +3,7 @@
 Atualizado em: 2026-11-25
 Uma linha por mudança relevante, mais recente no topo. Ao passar de 250 linhas, resumir os anos anteriores em um parágrafo.
 
+- [2026-12-01] Copiadas 10 skills nature-* (YuanyuanMa03); 6 de busca em bases pagas ficaram de fora — D-011.
 - [2026-12-01] Criadas as skills limpar-metadados e despacho-docx, tools/metadata-toolkit e o mapa de skills no CLAUDE.md — D-010.
 - [2026-12-01] Plugin docx-editor instalado e testado; metadata-remover e metadataremover.ai avaliados e não instalados — D-009.
 - [2026-12-01] Instaladas skills de pesquisa: RE-paper-writing (.claude/skills), plugin academic-research-skills (Imbad0202, fixado) e catálogo Awesome-Scientific-Skills (docs/referencias) — D-008.

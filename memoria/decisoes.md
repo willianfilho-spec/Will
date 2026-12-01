@@ -70,3 +70,11 @@ Formato: ID, data, decisão, justificativa, alternativas, consequências, status
 - Consequências: testado em DOCX com revisão e comentário e em PDF. A limpeza zera propriedades e anonimiza autores de revisões e comentários, mas não remove conteúdo nem objetos embutidos. `npm ci` precisa rodar a cada sessão. Não testado: abrir o DOCX limpo no Word real.
 - Status: vigente. Origem: pedido do usuário; confiança: alta.
 
+
+
+## D-011 [2026-12-01] Subconjunto do YuanyuanMa03 instalado; skills de busca em bases pagas não instaladas
+- Decisão: copiar 10 skills `nature-*` (commit f4f4c18, MIT) para `.claude/skills/`. Não instalar `cnki-search`, `wos-search`, `sd-search`, `pm-search`, `scansci-pdf` e `nature-academic-search`.
+- Justificativa: o usuário pediu para instalar o YuanyuanMa03. A auditoria mostrou que as seis excluídas executam `npx -y ...@latest` sem versão fixa com opções para esconder a automação do navegador, dependem de pacote externo não auditado ou instalam pip sem versão ao iniciar. O marketplace também tem o mesmo nome do de Imbad0202, o que impediria instalar os dois como plugins.
+- Alternativas: instalar tudo como plugin (recusada: colisão de nome e risco); fixar a versão do `chrome-devtools-mcp` e instalar as de busca com autorização do usuário (aberta).
+- Consequências: CNKI e Web of Science seguem sem skill de busca. Removidos 24 MB de imagens PNG de `nature-figure` para não inchar o repositório público. Decisão pendente do usuário: se quer as seis, com versão do MCP fixada e ciência do risco de termos de uso.
+- Status: vigente. Origem: pedido do usuário e auditoria desta sessão; confiança: alta.
