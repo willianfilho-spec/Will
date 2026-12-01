@@ -3,6 +3,7 @@
 Atualizado em: 2026-11-25
 Uma linha por mudança relevante, mais recente no topo. Ao passar de 250 linhas, resumir os anos anteriores em um parágrafo.
 
+- [2026-12-01] Plugin docx-editor instalado e testado; metadata-remover e metadataremover.ai avaliados e não instalados — D-009.
 - [2026-12-01] Instaladas skills de pesquisa: RE-paper-writing (.claude/skills), plugin academic-research-skills (Imbad0202, fixado) e catálogo Awesome-Scientific-Skills (docs/referencias) — D-008.
 - [2026-11-25] Assistente DIOAC: busca passa a priorizar o ano/semestre citado na pergunta (parte da P-004).
 - [2026-11-17] P-001 decidida (D-004: memória fica neste repositório) e P-003 resolvida (D-005: exceção na declaração de autoria humana). P-002 concluída: sistema de memória incorporado à `main`.

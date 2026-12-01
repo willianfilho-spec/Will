@@ -55,3 +55,11 @@ Formato: ID, data, decisão, justificativa, alternativas, consequências, status
 - Alternativas: academic-research-skills de YuanyuanMa03 (MIT, mais enxuto, foco em CNKI/WoS/Nature), recusada pelo usuário em favor do pipeline completo; fork ref-docs/scientific-agent-skills (desatualizado, descartado); K-Dense-AI upstream (não pedido).
 - Consequências: o plugin é só para uso não comercial. Na próxima sessão, conferir se o plugin reinstala sozinho a partir de `.claude/settings.json` (container novo). Atualizações exigem nova auditoria. Detalhes: `.claude/skills/TERCEIROS.md`.
 - Status: vigente. Origem: pedido do usuário; confiança: alta.
+
+## D-009 [2026-12-01] docx-editor instalado como plugin; ferramentas de metadados não instaladas
+- Decisão: instalar o plugin `docx-editor` (pablospe, MIT, commit 13d99d2) em escopo de projeto. Não instalar `metadata-remover` (aplicativo web, não é skill) nem `metadataremover.ai` (CLI sem skill) por ora.
+- Justificativa: só o docx-editor traz uma skill pronta; o teste de edição com trilha de alterações passou. Os outros dois exigiriam escrever uma skill nova, fora do pedido.
+- Alternativas: copiar o CLI para `tools/` e escrever uma skill de checagem de metadados antes de publicar no GitHub Pages (útil, pois D-006 publica o assistente DIOAC); aguarda decisão do usuário.
+- Consequências: o pacote Python precisa ser instalado a cada sessão (instruções em `.claude/skills/TERCEIROS.md`). Conferir na próxima sessão se o plugin reinstala sozinho.
+- Status: vigente. Origem: pedido do usuário; confiança: alta.
+

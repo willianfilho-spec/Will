@@ -25,6 +25,10 @@
       }
     ]
   },
+  "enabledPlugins": {
+    "academic-research-skills@academic-research-skills": true,
+    "docx-editor@docx-editor-marketplace": true
+  },
   "extraKnownMarketplaces": {
     "academic-research-skills": {
       "source": {
@@ -32,9 +36,13 @@
         "url": "https://github.com/Imbad0202/academic-research-skills.git",
         "ref": "e463920b0d4e04d140369400c1f57b278505891c"
       }
+    },
+    "docx-editor-marketplace": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/pablospe/docx-editor.git",
+        "ref": "13d99d2dfcff9f87ded4e57187f58f91d358cfca"
+      }
     }
-  },
-  "enabledPlugins": {
-    "academic-research-skills@academic-research-skills": true
   }
 }

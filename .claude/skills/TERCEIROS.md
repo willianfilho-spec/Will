@@ -20,3 +20,16 @@
 
 ## Awesome-Scientific-Skills (catálogo, InternScience)
 - Guardado como referência em `docs/referencias/awesome-scientific-skills/` (commit e67760e, MIT). Os 29 submódulos não foram baixados. Nada dali foi instalado como skill; audite a origem antes de instalar qualquer item.
+
+## docx-editor (plugin, pablospe)
+- Origem: https://github.com/pablospe/docx-editor, versão 0.9.0, plugin de projeto fixado no commit 13d99d2 (2026-11-16). Licença MIT.
+- Para quê: editar DOCX com trilha de alterações e comentários, sem Word. Skill: `docx-editor:docx`.
+- Auditoria (2026-12-01): ~17 mil linhas lidas por busca de padrões. Sem rede, sem eval fora do subcomando `docx-session eval` (kernel local, opcional). O único `subprocess` chama o `soffice` (LibreOffice) com lista de argumentos para validar o arquivo. Única dependência obrigatória: `defusedxml`.
+- Teste (2026-12-01): criar DOCX, substituir "30 dias" por "60 dias" com `note=`; resultado com 1 `w:ins`, 1 `w:del`, autor gravado e `comments.xml` criado.
+- O pacote Python **não persiste** entre sessões: antes de usar, `python3 -m venv .venv-docx && .venv-docx/bin/pip install "docx-editor[create]==0.9.0"`. Use sempre `find_text()`/`list_paragraphs()` para obter a referência do parágrafo.
+- Atenção: a descrição da skill é ampla ("qualquer .docx") e pode disputar com outras skills de DOCX. Fora de escopo: cabeçalhos, rodapés, notas, caixas de texto e redação (remoção de conteúdo).
+- Remover: `claude plugin uninstall docx-editor@docx-editor-marketplace --scope project`.
+
+## Não instalados (relatório de 2026-12-01, parte 2)
+- iAnonymous3000/metadata-remover (MIT, commit 2524864): aplicativo web em Rust/WASM, não é skill. Funciona como modelo de arquitetura para o `editor-pdf/`. O relatório disse que não há `fetch`; na verdade `web/sw.js` faz `fetch` do próprio service worker para cache de arquivos estáticos (benigno, mas a afirmação estava errada).
+- songwenlei/metadataremover.ai (MIT, commit 0066d78): CLI Node de 18 comandos, sem SKILL.md. Código só tem constantes de URL; não encontrei `fetch`, `child_process` nem `process.env`. Só viraria skill se alguém escrevesse uma; ver proposta no resumo da sessão.
