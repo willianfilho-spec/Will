@@ -31,3 +31,11 @@ O procedimento completo está na skill `salvar-memoria` (`/salvar-memoria`). O h
 
 @memoria/preferencias.md
 @memoria/pendencias.md
+
+## Revisão bibliográfica e revisão de arquivos
+
+Pedido do usuário (2026-12-01, D-008): use sempre as skills de pesquisa instaladas quando ele pedir
+- **revisão bibliográfica** (revisão de literatura, estado da arte, levantamento de fontes): skill `academic-research-skills:deep-research` (modo `lit-review`; `systematic-review` quando pedir revisão sistemática). Para entregar a seção já redigida, `academic-research-skills:academic-paper` em modo `lit-review`. Apoio: `literature-search`, `citation-verification-gate` e `systematic-review` (RE-paper-writing).
+- **revisão de um arquivo** (artigo, capítulo, relatório, minuta ou outro texto): skill `academic-research-skills:academic-paper-reviewer` (modo `full`; `quick` se ele pedir algo rápido). Apoio: `claim-evidence-map`, `claim-rigor-audit` e `citation-verification-gate` (RE-paper-writing).
+
+Limites: a regra não vale para revisão de código (use as skills de code review). Toda referência citada precisa ser verificada; nunca invente fonte. Origem, versão fixada e auditoria das skills: `.claude/skills/TERCEIROS.md`.

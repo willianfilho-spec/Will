@@ -1,6 +1,6 @@
 # Preferências de trabalho
 
-Atualizado em: 2026-11-17
+Atualizado em: 2026-12-01
 Origem geral: preferências pessoais configuradas pelo usuário no perfil do Claude (informadas em 2026-11-17). Confiança: alta.
 
 ## Comunicação
@@ -15,3 +15,6 @@ Origem geral: preferências pessoais configuradas pelo usuário no perfil do Cla
 ## Entrega técnica
 - [2026-11-17] Não declarar sucesso sem teste ou evidência; distinguir testes executados de testes apenas planejados — origem: pedido do sistema de memória; confiança: alta
 - [2026-11-17] Preferir soluções simples, documentadas e reversíveis — origem: pedido do sistema de memória; confiança: alta
+
+## Pesquisa acadêmica
+- [2026-12-01] Usar sempre as skills academic-research-skills e RE-paper-writing quando pedir revisão bibliográfica ou revisão de um arquivo (ver D-008 e CLAUDE.md) — origem: pedido do usuário; confiança: alta

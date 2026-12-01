@@ -24,5 +24,17 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "academic-research-skills": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/Imbad0202/academic-research-skills.git",
+        "ref": "e463920b0d4e04d140369400c1f57b278505891c"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "academic-research-skills@academic-research-skills": true
   }
 }

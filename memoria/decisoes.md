@@ -1,6 +1,6 @@
 # Decisões
 
-Atualizado em: 2026-11-28
+Atualizado em: 2026-12-01
 Formato: ID, data, decisão, justificativa, alternativas, consequências, status (vigente | substituída por D-XXX). Nunca apagar; substituir.
 
 ## D-001 [2026-11-17] Memória vive no repositório git
@@ -47,4 +47,11 @@ Formato: ID, data, decisão, justificativa, alternativas, consequências, status
 - Justificativa: os containers são descartáveis; o script reinstala as duas ferramentas em toda sessão nova sem alterar este repositório público.
 - Alternativas: instalar a cada sessão manualmente; criar um ambiente novo.
 - Consequências: comandos testados isoladamente nesta sessão (Graphify num projeto de exemplo, um revisor EGM num rascunho). O script completo não foi provado: só roda na próxima sessão com container novo. Conferir com `graphify --help` e `claude plugin list`. `/graphify .` e `graphify claude install` não foram rodados neste repositório.
+- Status: vigente. Origem: pedido do usuário; confiança: alta.
+
+## D-008 [2026-12-01] Skills de pesquisa acadêmica instaladas e regra de uso
+- Decisão: instalar (1) RE-paper-writing (35 skills, MIT, commit 4aa7e40), copiado para `.claude/skills/`; (2) academic-research-skills de Imbad0202 (plugin de projeto, CC BY-NC 4.0, fixado no commit e463920); (3) Awesome-Scientific-Skills só como catálogo em `docs/referencias/`. Usar essas skills sempre que o usuário pedir revisão bibliográfica ou revisão de um arquivo (regra no `CLAUDE.md`).
+- Justificativa: auditoria do relatório de 2026-12-01 conferida contra os repositórios. RE-paper-writing passou na auditoria completa dos scripts; o plugin teve auditoria parcial (hooks e padrões de risco).
+- Alternativas: academic-research-skills de YuanyuanMa03 (MIT, mais enxuto, foco em CNKI/WoS/Nature), recusada pelo usuário em favor do pipeline completo; fork ref-docs/scientific-agent-skills (desatualizado, descartado); K-Dense-AI upstream (não pedido).
+- Consequências: o plugin é só para uso não comercial. Na próxima sessão, conferir se o plugin reinstala sozinho a partir de `.claude/settings.json` (container novo). Atualizações exigem nova auditoria. Detalhes: `.claude/skills/TERCEIROS.md`.
 - Status: vigente. Origem: pedido do usuário; confiança: alta.
