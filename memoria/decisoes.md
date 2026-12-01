@@ -63,3 +63,10 @@ Formato: ID, data, decisão, justificativa, alternativas, consequências, status
 - Consequências: o pacote Python precisa ser instalado a cada sessão (instruções em `.claude/skills/TERCEIROS.md`). Conferir na próxima sessão se o plugin reinstala sozinho.
 - Status: vigente. Origem: pedido do usuário; confiança: alta.
 
+## D-010 [2026-12-01] Skills próprias de metadados e despacho; mapa de uso no CLAUDE.md
+- Decisão: copiar o CLI `songwenlei/metadataremover.ai` (commit 0066d78) para `tools/metadata-toolkit/` e criar as skills `limpar-metadados` e `despacho-docx`, mais o script `tools/varrer-metadados.sh` e o mapa de uso em `CLAUDE.md`.
+- Justificativa: pedido do usuário, atendendo à proposta feita após D-009; o repositório é público (D-002) e publica o assistente DIOAC (D-006).
+- Alternativas: instalar YuanyuanMa03 para CNKI/WoS (não escolhido pelo usuário, que optou por Imbad0202); usar o `iAnonymous3000/metadata-remover` (aplicativo web, não vendorizado).
+- Consequências: testado em DOCX com revisão e comentário e em PDF. A limpeza zera propriedades e anonimiza autores de revisões e comentários, mas não remove conteúdo nem objetos embutidos. `npm ci` precisa rodar a cada sessão. Não testado: abrir o DOCX limpo no Word real.
+- Status: vigente. Origem: pedido do usuário; confiança: alta.
+

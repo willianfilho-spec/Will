@@ -32,4 +32,4 @@
 
 ## Não instalados (relatório de 2026-12-01, parte 2)
 - iAnonymous3000/metadata-remover (MIT, commit 2524864): aplicativo web em Rust/WASM, não é skill. Funciona como modelo de arquitetura para o `editor-pdf/`. O relatório disse que não há `fetch`; na verdade `web/sw.js` faz `fetch` do próprio service worker para cache de arquivos estáticos (benigno, mas a afirmação estava errada).
-- songwenlei/metadataremover.ai (MIT, commit 0066d78): CLI Node de 18 comandos, sem SKILL.md. Código só tem constantes de URL; não encontrei `fetch`, `child_process` nem `process.env`. Só viraria skill se alguém escrevesse uma; ver proposta no resumo da sessão.
+- songwenlei/metadataremover.ai (MIT, commit 0066d78): CLI Node de 18 comandos, sem SKILL.md. Código só tem constantes de URL; não encontrei `fetch`, `child_process` nem `process.env`. Agora vendorizado em `tools/metadata-toolkit/` (cópia fixada, 58 testes passando) e usado pela skill `limpar-metadados`. Dependências: @xmldom/xmldom 0.9.12, fflate, pdf-lib (instalar com `npm ci --ignore-scripts`). O CLI imprime links de propaganda de metadataremover.ai; ignore-os.

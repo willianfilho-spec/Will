@@ -39,3 +39,14 @@ Pedido do usuário (2026-12-01, D-008): use sempre as skills de pesquisa instala
 - **revisão de um arquivo** (artigo, capítulo, relatório, minuta ou outro texto): skill `academic-research-skills:academic-paper-reviewer` (modo `full`; `quick` se ele pedir algo rápido). Apoio: `claim-evidence-map`, `claim-rigor-audit` e `citation-verification-gate` (RE-paper-writing).
 
 Limites: a regra não vale para revisão de código (use as skills de code review). Toda referência citada precisa ser verificada; nunca invente fonte. Origem, versão fixada e auditoria das skills: `.claude/skills/TERCEIROS.md`.
+
+## Mapa de skills (D-010)
+
+| Pedido | Use |
+|---|---|
+| Escrever artigo ou nota técnica | `RE-paper-writing` como base (`research-planning`, `paper-writing-section`, `related-work-writing`, `citation-management`); fluxo completo e busca de fontes com `academic-research-skills` |
+| Descobrir skill científica | `docs/referencias/awesome-scientific-skills/README.md` (catálogo: só consulta; audite a origem antes de instalar) |
+| Limpar PDF, DOCX ou imagem antes de publicar neste repositório público | skill `limpar-metadados` (`tools/varrer-metadados.sh`); rode antes de commitar binários novos |
+| Gerar despacho, parecer ou minuta com observações em DOCX | skill `despacho-docx` (plugin `docx-editor`) |
+
+Busca em CNKI e Web of Science: o plugin `academic-research-skills` (Imbad0202) cobre parte; a versão de YuanyuanMa03 (MIT) **não está instalada**, porque o usuário escolheu a de Imbad0202 em 2026-12-01.
