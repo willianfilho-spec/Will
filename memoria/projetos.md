@@ -1,6 +1,6 @@
 # Projetos
 
-Atualizado em: 2026-11-25
+Atualizado em: 2026-12-03
 Um bloco por projeto: objetivo, local, estado, próximos passos. Estado vem de evidência (commit, teste, README); quando não houver, dizer "não verificado".
 
 ## Folha Clara (editor de PDF no navegador)
@@ -31,4 +31,5 @@ Um bloco por projeto: objetivo, local, estado, próximos passos. Estado vem de e
 - [2026-11-25] Versão 3 entregue (zip privado): consulta estruturada por dispositivo com redação aplicável por data, análise de casos em cinco temas com regras explícitas, editor de despacho/parecer/minuta/relatório e PDF pela impressão do navegador; base 2026-11-25.8; 59 de 59 verificações automáticas com a rede bloqueada. Envio à planilha passou a ser só por ação explícita — origem: esta sessão; confiança: alta
 - [2026-11-25] Base 2026-11-25.7: o Manual do Coordenador 2026 na base passou a ser a versão final revisada (PPTX, 75 slides), no lugar do PDF — origem: arquivo enviado pelo usuário; confiança: alta
 - [2026-11-25] Regra de conteúdo: o Manual do Coordenador SIGAA 2026 é a única referência para o Portal da Coordenação; o guia de 2023 saiu da base. Fontes secundárias entram como "material de apoio", com nota de conferência quando a citação não bate com a norma — origem: pedido do usuário; confiança: alta
+- [2026-12-03] Interface: paleta vinho original mantida, com a logo UFMA 60 anos. "Atualizar base" guarda as importações no navegador (localStorage) e exporta pacote .json; não altera a base publicada. Testado no navegador com arquivo .md e pacote; importação de PDF/DOCX não testada nesta mudança — origem: pedido do usuário e testes da sessão; confiança: alta
 - [2026-11-25] Calendário 2027 entrou como minuta sem número; substituir quando a resolução for publicada — origem: arquivo enviado; confiança: alta
