@@ -1,6 +1,6 @@
 # Decisões
 
-Atualizado em: 2026-11-28
+Atualizado em: 2026-12-03
 Formato: ID, data, decisão, justificativa, alternativas, consequências, status (vigente | substituída por D-XXX). Nunca apagar; substituir.
 
 ## D-001 [2026-11-17] Memória vive no repositório git
@@ -48,3 +48,11 @@ Formato: ID, data, decisão, justificativa, alternativas, consequências, status
 - Alternativas: instalar a cada sessão manualmente; criar um ambiente novo.
 - Consequências: comandos testados isoladamente nesta sessão (Graphify num projeto de exemplo, um revisor EGM num rascunho). O script completo não foi provado: só roda na próxima sessão com container novo. Conferir com `graphify --help` e `claude plugin list`. `/graphify .` e `graphify claude install` não foram rodados neste repositório.
 - Status: vigente. Origem: pedido do usuário; confiança: alta.
+
+## D-008 [2026-12-03] Concurso IA Pro: só a primeira resposta corrigida de cada questão entra no aproveitamento
+- Decisão: estatísticas e domínio estimado contam uma resposta por questão (a primeira corrigida); repetições ficam registradas sem pontuar.
+- Justificativa: acertar a mesma questão 10 vezes elevava o domínio de 0% para 67%, distorcendo o painel e o plano.
+- Alternativas: contar todas as tentativas (comportamento original); ponderar por intervalo entre tentativas.
+- Consequências: o painel passa a medir primeira tentativa; o plano deixa de se adaptar à repetição. Reversível trocando `scored_attempts` em `engine.py`.
+- Status: vigente (decidido por Claude na correção pedida pelo usuário; confirmar com o usuário). Confiança: média.
+

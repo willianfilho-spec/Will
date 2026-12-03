@@ -1,6 +1,6 @@
 # Projetos
 
-Atualizado em: 2026-11-25
+Atualizado em: 2026-12-03
 Um bloco por projeto: objetivo, local, estado, próximos passos. Estado vem de evidência (commit, teste, README); quando não houver, dizer "não verificado".
 
 ## Folha Clara (editor de PDF no navegador)
@@ -32,3 +32,10 @@ Um bloco por projeto: objetivo, local, estado, próximos passos. Estado vem de e
 - [2026-11-25] Base 2026-11-25.7: o Manual do Coordenador 2026 na base passou a ser a versão final revisada (PPTX, 75 slides), no lugar do PDF — origem: arquivo enviado pelo usuário; confiança: alta
 - [2026-11-25] Regra de conteúdo: o Manual do Coordenador SIGAA 2026 é a única referência para o Portal da Coordenação; o guia de 2023 saiu da base. Fontes secundárias entram como "material de apoio", com nota de conferência quando a citação não bate com a norma — origem: pedido do usuário; confiança: alta
 - [2026-11-25] Calendário 2027 entrou como minuta sem número; substituir quando a resolução for publicada — origem: arquivo enviado; confiança: alta
+
+## Concurso IA Pro (app Streamlit de preparação para concursos)
+- Local: código-fonte original em `willianfilho-spec/Concurso-IA-pro` (branch main, implantado no Streamlit Cloud, app privado: exige login do Streamlit); correção enviada em 2026-12-03 na branch `correcoes-teste-interface` (commit ece6221), ainda não mesclada na main.
+- [2026-12-03] Estado: testado com pytest e `AppTest` do Streamlit 1.68 (15 testes passam; 8 falham no código original). Corrigidos 8 problemas (o do código de acesso com acento já estava corrigido na main do GitHub, à frente do ZIP): gabarito lia prosa, edital engolia regras finais, plano repetia um tópico, re-resposta inflava o domínio, backup incompleto quebrava o app, `use_container_width` obsoleto, truncamento da IA sem aviso. Não testado: navegador real, Windows, API OpenAI, hospedagem — origem: esta sessão; confiança: alta
+- [2026-12-03] Lacunas conhecidas, não corrigidas: provas Certo/Errado (Cebraspe) não são importadas; dados somem sem backup; limite de chamadas à IA reinicia ao recarregar; conteúdo jurídico da IA sem conferência — origem: esta sessão; confiança: alta
+- [2026-12-03] Ambiente de nuvem: a rede é limitada por lista de hosts e o Streamlit usa WebSocket, que o proxy não suporta; por isso a interface só se testa com `AppTest`, não com navegador remoto — origem: esta sessão; confiança: média
+
