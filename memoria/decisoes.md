@@ -54,5 +54,5 @@ Formato: ID, data, decisão, justificativa, alternativas, consequências, status
 - Justificativa: acertar a mesma questão 10 vezes elevava o domínio de 0% para 67%, distorcendo o painel e o plano.
 - Alternativas: contar todas as tentativas (comportamento original); ponderar por intervalo entre tentativas.
 - Consequências: o painel passa a medir primeira tentativa; o plano deixa de se adaptar à repetição. Reversível trocando `scored_attempts` em `engine.py`.
-- Status: vigente (decidido por Claude na correção pedida pelo usuário; confirmar com o usuário). Confiança: média.
+- Status: vigente; o usuário pediu "corrigir tudo" depois de ver a regra e não a contestou, o que tratei como confirmação. Confiança: média.
 
