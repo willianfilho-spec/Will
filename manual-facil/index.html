@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#64112e"><title>ManualFácil — editor de guias</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div><strong>ManualFácil</strong><small>SEU EDITOR DE GUIAS</small></div></div>
+  <div class="top-divider"></div><div class="project-name"><span>PROJETO ATUAL</span><strong id="project-name">Guia SIGAA</strong></div>
+  <div class="top-actions"><span class="saved" id="save-status"><i></i> Salvando...</span><button class="button ghost" id="export-json" title="Salvar uma cópia editável">↓ <span>Baixar projeto</span></button><button class="button print-btn" id="print"> <span class="print-icon">▣</span> Exportar PDF <span>↗</span></button></div>
+</header>
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="side-heading"><span>ESPAÇO DE TRABALHO</span><button id="new-project" title="Restaurar exemplo" aria-label="Restaurar exemplo">···</button></div>
+    <div class="nav-current"><span class="nav-icon">▤</span> Meu manual <span class="chevron">⌄</span></div>
+    <div class="sidebar-label">ESTRUTURA DO MANUAL <span id="page-count"></span></div>
+    <div id="page-list" class="page-list"></div>
+    <button class="add-page" id="add-page"><span>+</span> Adicionar página</button>
+    <div class="sidebar-bottom"><div class="tip-icon">✦</div><div><strong>Feito para simplificar</strong><p>Modelo demonstrativo com 3 páginas de exemplo. Revise antes de publicar.</p></div></div>
+    <div class="side-links"><button id="import-btn">↥ Abrir projeto</button><input type="file" id="import-file" accept="application/json,.json" hidden><span>Protótipo · v1.0</span></div>
+  </aside>
+  <main class="editor-area">
+    <div class="editor-heading"><div><div class="eyebrow"><span></span> EDITOR DE CONTEÚDO</div><h1 id="editor-title">Conteúdo da página</h1><p id="editor-subtitle">Edite as informações e acompanhe o resultado ao lado.</p></div><div class="editor-heading-icon">✎</div></div>
+    <div id="editor"></div>
+  </main>
+  <section class="preview-area" aria-label="Prévia do manual">
+    <div class="preview-heading"><div><div class="eyebrow"><span></span> VISUALIZAÇÃO</div><h2>Prévia do manual <span class="live-badge"><i></i> AO VIVO</span></h2></div><div class="preview-tools"><button id="zoom-out" aria-label="Diminuir zoom">−</button><span id="zoom-label">75%</span><button id="zoom-in" aria-label="Aumentar zoom">+</button></div></div>
+    <div class="preview-canvas" id="preview-canvas"><div class="preview-page-label"><span id="preview-label">PÁGINA 01</span><span>FORMATO A4 · RETRATO</span></div><div id="preview-wrap"><div id="preview"></div></div><div class="canvas-caption"><span>✦</span> Sua prévia é atualizada automaticamente</div></div>
+    <div class="preview-footer"><div><span class="ready-dot"></span> <strong>Prévia em tempo real</strong><small>Para PDF, ative gráficos de fundo na impressão.</small></div><span id="preview-position">01 / 04</span></div>
+  </section>
+</div>
+<div id="print-pages" aria-hidden="true"></div><div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>
