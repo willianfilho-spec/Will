@@ -1,0 +1,39 @@
+{
+  "nome": "manual-facil",
+  "servirPasta": "manual-facil",
+  "fluxos": [
+    {
+      "nome": "Editar e salvar uma página",
+      "passos": [
+        {"ir": "/"},
+        {"verTexto": "#preview", "contem": "Homologar nome social"},
+        {"preencher": "[data-page=title]", "valor": "Página de teste"},
+        {"verTexto": "#preview", "contem": "Página de teste"},
+        {"esperar": 800},
+        {"recarregar": true},
+        {"verExpressao": "document.querySelector('[data-page=title]').value === 'Página de teste'"},
+        {"clicar": "#add-page"},
+        {"preencher": "[data-page=title]", "valor": "Outra página"},
+        {"clicar": "[data-select=summary]"},
+        {"verTexto": "#preview", "contem": "Outra página"}
+      ]
+    },
+    {
+      "nome": "Detectar conteúdo excedente",
+      "passos": [
+        {"ir": "/"},
+        {"preencher": "[data-page=note]", "valor": "Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página. Este parágrafo é repetido para conferir que o editor alerta quando o conteúdo não cabe na página."},
+        {"verTexto": "#warning", "contem": "ultrapassa"}
+      ]
+    },
+    {
+      "nome": "Visualização no celular",
+      "viewport": {"width": 390, "height": 844},
+      "passos": [
+        {"ir": "/"},
+        {"verVisivel": "#add-page"},
+        {"semRolagemHorizontal": true}
+      ]
+    }
+  ]
+}
