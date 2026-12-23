@@ -48,6 +48,17 @@ const CONFIG = {
   // Usar só o primeiro nome no "Olá, ...". false = usar o nome completo.
   PRIMEIRO_NOME: true,
 
+  // Cartão de Natal que aparece DENTRO do e-mail (imagem inline, não anexo).
+  // Suba o arquivo no Google Drive da conta da DIOAC e cole o link aqui.
+  // Vazio = envia só o texto, sem imagem.
+  CARTAO_ID: '',
+
+  // Largura máxima do cartão no e-mail, em pixels.
+  CARTAO_LARGURA_PX: 600,
+
+  // Texto alternativo: aparece se a imagem não carregar, e ajuda na acessibilidade.
+  CARTAO_TEXTO_ALTERNATIVO: 'Cartão de Natal da DIOAC — PROEN/UFMA',
+
   // E-mail que recebe o teste controlado. Vazio = usa a conta logada.
   EMAIL_TESTE: '',
 
@@ -118,6 +129,12 @@ function verificarConfiguracao() {
     const planilha = obterPlanilha_();
     info.planilha = planilha.getName();
     info.urlPlanilha = planilha.getUrl();
+    info.cartao = infoCartao_();
+    if (info.cartao.erro) {
+      info.avisoCartao = 'O cartão não pôde ser lido: ' + info.cartao.erro;
+    } else if (info.cartao.configurado && info.cartao.imagem === false) {
+      info.avisoCartao = 'O arquivo do cartão não é uma imagem (' + info.cartao.tipo + ').';
+    }
     const aba = obterAba_(planilha, CONFIG.ABA_PARCEIROS, false);
     info.abaEncontrada = aba ? aba.getName() : '(não encontrada)';
     if (aba) {
@@ -160,12 +177,10 @@ function testarEnvio() {
     nome: CONFIG.NOME_TESTE || 'Parceiro(a)',
     instituicao: CONFIG.INSTITUICAO_TESTE || '',
   };
+  exigirCartao_();
   const montada = montarMensagem_(modelo);
-  GmailApp.sendEmail(destino, '[TESTE] ' + montada.assunto, montada.texto, {
-    htmlBody: montada.html,
-    name: CONFIG.NOME_REMETENTE,
-    replyTo: CONFIG.CONTA_REMETENTE,
-  });
+  GmailApp.sendEmail(destino, '[TESTE] ' + montada.assunto, montada.texto,
+    opcoesDeEnvio_(montada));
   console.log('Teste enviado para ' + destino + '. Confira a caixa de entrada (e o spam).');
 }
 
@@ -255,6 +270,8 @@ function executarEnvio_(opcoes) {
       ' / ' + ALIAS_COLUNAS.email.join(', '));
   }
 
+  exigirCartao_();
+
   const parceiros = lerParceiros_();
   const resumo = {
     simulacao: dryRun,
@@ -312,11 +329,8 @@ function executarEnvio_(opcoes) {
     }
 
     try {
-      GmailApp.sendEmail(p.email, montada.assunto, montada.texto, {
-        htmlBody: montada.html,
-        name: CONFIG.NOME_REMETENTE,
-        replyTo: CONFIG.CONTA_REMETENTE,
-      });
+      GmailApp.sendEmail(p.email, montada.assunto, montada.texto,
+        opcoesDeEnvio_(montada));
       registrarEnvio_(aba, mapa, p.linha, 'ENVIADO', '');
       resumo.enviados++;
       resumo.historico.push([new Date(), p.nome, p.email, p.instituicao, 'ENVIADO', '']);
@@ -456,21 +470,120 @@ function montarMensagem_(parceiro) {
   const corpo = CONFIG.MENSAGEM
     .replace(/\{nome\}/g, nome)
     .replace(/\{instituicao\}/g, instituicao);
-  return { assunto: CONFIG.ASSUNTO, texto: corpo, html: textoParaHtml_(corpo) };
+  const cartao = cartaoParaHtml_();
+  return {
+    assunto: CONFIG.ASSUNTO,
+    texto: corpo,
+    html: textoParaHtml_(corpo, cartao),
+    inlineImages: cartao ? { cartao: cartaoBlob_() } : {},
+  };
 }
 
-function textoParaHtml_(texto) {
-  const escapar = function (s) {
-    return String(s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+/**
+ * Descrição do cartão para o HTML. null quando não há cartão configurado
+ * ou quando o arquivo não pôde ser lido.
+ */
+function cartaoParaHtml_() {
+  if (!CONFIG.CARTAO_ID) return null;
+  if (!cartaoBlob_()) return null;
+  return {
+    src: 'cid:cartao',
+    largura: CONFIG.CARTAO_LARGURA_PX || 600,
+    textoAlternativo: CONFIG.CARTAO_TEXTO_ALTERNATIVO || 'Cartão de Natal da DIOAC',
   };
-  const blocos = String(texto).split(/\n{2,}/).map(function (bloco) {
-    return '<p style="margin:0 0 14px 0">' + escapar(bloco).replace(/\n/g, '<br>') + '</p>';
+}
+
+/**
+ * Lê o cartão do Google Drive uma única vez por execução e reaproveita o blob.
+ */
+let __cartaoBlob = null;
+let __cartaoFalhou = false;
+
+function cartaoBlob_() {
+  if (__cartaoBlob) return __cartaoBlob;
+  if (!CONFIG.CARTAO_ID || __cartaoFalhou) return null;
+  try {
+    __cartaoBlob = DriveApp.getFileById(CONFIG.CARTAO_ID).getBlob();
+    return __cartaoBlob;
+  } catch (erro) {
+    __cartaoFalhou = true;
+    console.log('[cartão] não consegui ler o arquivo: ' +
+      (erro && erro.message ? erro.message : erro));
+    return null;
+  }
+}
+
+/**
+ * Se um cartão foi configurado, ele precisa estar legível. Sem isso o envio
+ * sai sem a imagem, que é justamente o que não se quer.
+ */
+function exigirCartao_() {
+  if (CONFIG.CARTAO_ID && !cartaoBlob_()) {
+    throw new Error('O cartão de CONFIG.CARTAO_ID não pôde ser lido. ' +
+      'Confira se o arquivo está no Drive da conta ' + CONFIG.CONTA_REMETENTE +
+      ' e se o link está correto. Para enviar sem imagem, deixe CARTAO_ID vazio.');
+  }
+}
+
+function infoCartao_() {
+  if (!CONFIG.CARTAO_ID) return { configurado: false };
+  try {
+    const arquivo = DriveApp.getFileById(CONFIG.CARTAO_ID);
+    return {
+      configurado: true,
+      nome: arquivo.getName(),
+      tamanhoKb: Math.round(arquivo.getSize() / 1024),
+      tipo: arquivo.getMimeType(),
+      imagem: arquivo.getMimeType().indexOf('image/') === 0,
+    };
+  } catch (erro) {
+    return { configurado: true, erro: String(erro && erro.message ? erro.message : erro) };
+  }
+}
+
+function blocoDoCartao_(cartao) {
+  const largura = cartao.largura || 600;
+  return '<div style="text-align:center;margin:18px 0 22px 0">' +
+    '<img src="' + cartao.src + '" alt="' + escaparHtml_(cartao.textoAlternativo) + '" ' +
+    'width="' + largura + '" style="display:block;margin:0 auto;width:100%;' +
+    'max-width:' + largura + 'px;height:auto;border:0;outline:none">' +
+    '</div>';
+}
+
+/**
+ * Opções comuns de envio. O cartão entra como inlineImages, referenciado no
+ * HTML por cid:cartao — é assim que a imagem aparece no corpo do e-mail.
+ */
+function opcoesDeEnvio_(montada) {
+  const opcoes = {
+    htmlBody: montada.html,
+    name: CONFIG.NOME_REMETENTE,
+    replyTo: CONFIG.CONTA_REMETENTE,
+  };
+  if (montada.inlineImages && Object.keys(montada.inlineImages).length) {
+    opcoes.inlineImages = montada.inlineImages;
+  }
+  return opcoes;
+}
+
+function textoParaHtml_(texto, cartao) {
+  const blocos = String(texto).split(/\n{2,}/).map(function (bloco, indice) {
+    let html = '<p style="margin:0 0 14px 0">' +
+      escaparHtml_(bloco).replace(/\n/g, '<br>') + '</p>';
+    // O cartão entra logo depois da saudação (primeiro parágrafo).
+    if (cartao && indice === 0) html += blocoDoCartao_(cartao);
+    return html;
   }).join('');
   return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;' +
     'line-height:1.6;color:#1f2933">' + blocos + '</div>';
+}
+
+function escaparHtml_(texto) {
+  return String(texto)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function emailValido_(email) {
