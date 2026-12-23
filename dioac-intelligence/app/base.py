@@ -10,7 +10,8 @@ from pathlib import Path
 PARADAS = set(
     "a o as os um uma de do da dos das em no na nos nas por para com sem sob e ou que se ao aos "
     "qual quais como quando onde quem e sao ser esta este essa esse isso pode posso deve "
-    "ha foi mais nao sim ja seu sua seus suas me meu minha sobre entre ate art artigo".split()
+    "ha foi mais nao sim ja seu sua seus suas me meu minha sobre entre ate art artigo "
+    "possivel fazer depois antes termina terminar apos".split()
 )
 
 
@@ -91,6 +92,8 @@ class Base:
         self.problemas: list[str] = []
         self._carregar_publica(pasta / "base_publica.json")
         self._carregar_pastas(pasta)
+        arq = pasta / "remissoes.json"
+        self.remissoes = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else []
         self._indexar()
 
     def _carregar_publica(self, arq: Path) -> None:
@@ -144,6 +147,22 @@ class Base:
         self.medio = (sum(self.tam) / len(self.tam)) if self.tam else 1
         self.df = Counter(termo for f in self.freq for termo in f)
 
+    def _obrigatorios(self, consulta: set[str]) -> dict[int, str]:
+        """Trechos que acompanham um tema, para a exceção não ficar de fora."""
+        achados = {}
+        for r in self.remissoes:
+            if radical(r["tema"]) not in consulta:
+                continue
+            for ref in r["trechos"]:
+                for i, t in enumerate(self.trechos):
+                    if t["titulo"] == ref["titulo"] and (
+                        ref.get("art") in t["arts"]
+                        or ("contem" in ref and normalizar(ref["contem"]) in normalizar(t["texto"]))
+                    ):
+                        achados.setdefault(i, ref.get("nota", ""))
+                        break
+        return achados
+
     def buscar(self, pergunta: str, max_chars: int = 9000, max_trechos: int = 6) -> list[dict]:
         consulta = set(termos(pergunta))
         arts = artigos_citados(pergunta)
@@ -169,11 +188,15 @@ class Base:
             if s >= 2.0:
                 pontos.append((s, i))
         escolhidos, usados, por_titulo = [], 0, Counter()
-        for _, i in sorted(pontos, reverse=True):
+        obrigatorios = self._obrigatorios(consulta)
+        ordem = list(obrigatorios) + [i for _, i in sorted(pontos, reverse=True) if i not in obrigatorios]
+        for i in ordem:
             titulo = self.trechos[i]["titulo"]
             if por_titulo[titulo] >= 4:  # deixa espaço para outras fontes
                 continue
             t = dict(self.trechos[i])
+            if obrigatorios.get(i):
+                t["remissao"] = obrigatorios[i]
             # redação alterada acompanha o trecho original
             for a in self.alteracoes:
                 if t.get("norma") == a["norma"] and a["artigo"] in t["arts"]:

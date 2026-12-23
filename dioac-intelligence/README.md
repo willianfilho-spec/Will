@@ -54,11 +54,16 @@ CPF, e-mail e matrícula em formatos comuns são mascarados. Nomes de pessoas **
 
 | Variável | Padrão | Para quê |
 |---|---|---|
-| `DIOAC_MODELO` | `qwen3:4b` | outro modelo instalado |
+| `DIOAC_MODELO` | `qwen3:4b-instruct` se instalado, senão `qwen3:4b` | outro modelo instalado |
 | `DIOAC_NUM_CTX` | `8192` | janela de contexto |
 | `DIOAC_MAX_TRECHOS` | `7500` | caracteres de documentos por pergunta (menos = mais rápido) |
 | `DIOAC_NUM_PREDICT` | `1400` | tamanho máximo da resposta, em tokens |
-| `DIOAC_PENSAR` | `0` | `1` liga o raciocínio do Qwen3 (muito mais lento em CPU; o limite acima passa a incluir o raciocínio) |
+| `DIOAC_RESERVA_RACIOCINIO` | `2000` | tokens extras para modelos que sempre raciocinam (o raciocínio não é exibido) |
+
+Recomendado: `ollama pull qwen3:4b-instruct`. O `qwen3:4b` raciocina antes de responder, o que é lento em CPU.
+
+`knowledge_base/remissoes.json` lista temas em que certos trechos (regra e exceção) sempre acompanham a pergunta.
+A DIOAC deve revisar e ampliar essa lista.
 
 ## Testes
 

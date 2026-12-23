@@ -157,14 +157,23 @@ function mostrarFontes(lista) {
   if (!lista.length) $("fontes").append(el("p", "Nenhum trecho localizado.", "mudo"));
 }
 
+// negrito e títulos do modelo, montados com textContent (nada vira HTML)
+function formatar(alvo) {
+  const texto = alvo.textContent.replace(/^#{1,6}\s+(.*)$/gm, "**$1**");
+  alvo.replaceChildren(...texto.split(/\*\*([^\n]+?)\*\*/).map((p, i) =>
+    i % 2 ? el("b", p) : document.createTextNode(p)));
+}
+
 function tratar(m) {
   if (m.tipo === "fontes") mostrarFontes(m.fontes);
   else if (m.tipo === "info") $("infos").append(el("div", m.texto, "aviso"));
   else if (m.tipo === "texto") {
     if (!$("resposta").dataset.real) { $("resposta").textContent = ""; $("resposta").dataset.real = "1"; }
     $("resposta").append(m.texto);
-  } else if (m.tipo === "erro") $("avisos").append(el("div", m.texto, "aviso erro"));
+  } else if (m.tipo === "substituir") $("resposta").textContent = m.texto;
+  else if (m.tipo === "erro") $("avisos").append(el("div", m.texto, "aviso erro"));
   else if (m.tipo === "fim") {
+    formatar($("resposta"));
     m.avisos.forEach((a) => $("avisos").append(el("div", a, "aviso")));
     const x = m.metricas;
     $("metricas").textContent = x.segundos + " s · " + (x.tokens_entrada ?? "?") + " tokens de entrada · " +

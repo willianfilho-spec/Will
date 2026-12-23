@@ -9,11 +9,14 @@ DADOS_DIR = Path(os.getenv("DIOAC_DADOS", RAIZ / "data"))
 LOGS_DIR = Path(os.getenv("DIOAC_LOGS", RAIZ / "logs"))
 
 OLLAMA_URL = os.getenv("DIOAC_OLLAMA", "http://127.0.0.1:11434").rstrip("/")
-MODELO = os.getenv("DIOAC_MODELO", "qwen3:4b")
+# sem DIOAC_MODELO, usa o primeiro instalado desta lista
+MODELOS_PREFERIDOS = ("qwen3:4b-instruct", "qwen3:4b")
+MODELO = os.getenv("DIOAC_MODELO", "")
 NUM_CTX = int(os.getenv("DIOAC_NUM_CTX", "8192"))
 NUM_PREDICT = int(os.getenv("DIOAC_NUM_PREDICT", "1400"))
 TEMPERATURA = float(os.getenv("DIOAC_TEMPERATURA", "0.1"))
-PENSAR = os.getenv("DIOAC_PENSAR", "0") == "1"  # raciocínio do Qwen3: muito lento em CPU
+# modelos que sempre raciocinam gastam tokens antes de responder; esta é a reserva para isso
+RESERVA_RACIOCINIO = int(os.getenv("DIOAC_RESERVA_RACIOCINIO", "2000"))
 # menos trechos = resposta mais rápida em CPU
 MAX_TRECHOS_CHARS = int(os.getenv("DIOAC_MAX_TRECHOS", "7500"))
 MAX_PERGUNTA = int(os.getenv("DIOAC_MAX_PERGUNTA", "4000"))

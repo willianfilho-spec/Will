@@ -99,6 +99,40 @@ class Consulta(unittest.TestCase):
         tamanho = sum(len(m["content"]) for m in pedido["messages"])
         self.assertLess(tamanho / main.CHARS_POR_TOKEN, 8192 - config.NUM_PREDICT)
 
+    def test_raciocinio_separado_e_descartado(self):
+        ollama_simulado.H.capacidades = ["completion", "thinking"]
+        ollama_simulado.H.partes = [{"thinking": "Let me think"}, {"content": "Resposta."}]
+        try:
+            eventos = perguntar("trancamento de curso")
+            self.assertTrue(ollama_simulado.H.ultimo_pedido["think"])
+            self.assertEqual("".join(e["texto"] for e in eventos if e["tipo"] == "texto"), "Resposta.")
+            self.assertNotIn("Let me think", json.dumps(eventos))
+        finally:
+            ollama_simulado.H.capacidades, ollama_simulado.H.partes = ["completion"], None
+
+    def test_raciocinio_que_escapa_e_apagado(self):
+        ollama_simulado.H.partes = [{"content": "So the answer is"}, {"content": "</think>\n\n"},
+                                    {"content": "Resposta."}]
+        try:
+            eventos = perguntar("trancamento de curso")
+            tela = ""
+            for e in eventos:
+                if e["tipo"] == "texto":
+                    tela += e["texto"]
+                elif e["tipo"] == "substituir":
+                    tela = e["texto"]
+            self.assertEqual(tela, "Resposta.")
+        finally:
+            ollama_simulado.H.partes = None
+
+    def test_trancamento_leva_regra_e_excecao(self):
+        for q in ("É possível fazer trancamento de curso depois que termina o período?",
+                  "posso trancar o curso fora do prazo?"):
+            fontes = perguntar(q)[0]["fontes"]
+            self.assertTrue(any(125 in f["arts"] for f in fontes))
+            self.assertTrue(any(f["titulo"].startswith("IN 1731344") and "requerer o trancamento"
+                                in " ".join(f["texto"].split()) for f in fontes), q)
+
     def test_mascara_dados_e_log_minimizado(self):
         perguntar("Estudante CPF 123.456.789-00, matrícula 2021012345, pede trancamento.")
         enviado = ollama_simulado.H.ultimo_pedido["messages"][1]["content"]

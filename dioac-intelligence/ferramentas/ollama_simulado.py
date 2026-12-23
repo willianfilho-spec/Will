@@ -10,6 +10,8 @@ TEXTO = ("[RESPOSTA SIMULADA: não há modelo neste ambiente]\n\n"
 
 class H(BaseHTTPRequestHandler):
     ultimo_pedido: dict = {}
+    capacidades = ["completion"]
+    partes = None  # testes podem trocar as mensagens devolvidas
 
     def log_message(self, *a):
         pass
@@ -24,11 +26,16 @@ class H(BaseHTTPRequestHandler):
         self._json({"models": [{"name": "qwen3:4b"}]})
 
     def do_POST(self):
-        H.ultimo_pedido = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        pedido = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/api/show":
+            self.send_response(200)
+            self.end_headers()
+            return self._json({"capabilities": H.capacidades})
+        H.ultimo_pedido = pedido
         self.send_response(200)
         self.end_headers()
-        for palavra in TEXTO.split(" "):
-            self._json({"message": {"content": palavra + " "}, "done": False})
+        for m in H.partes or [{"content": p + " "} for p in TEXTO.split(" ")]:
+            self._json({"message": m, "done": False})
             time.sleep(0.02)
         self._json({"done": True, "done_reason": "stop", "prompt_eval_count": 0,
                     "eval_count": 0, "eval_duration": 0})
