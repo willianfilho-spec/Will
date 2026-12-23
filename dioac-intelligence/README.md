@@ -24,6 +24,11 @@ Pré-requisitos: Python 3.10 ou mais novo, Ollama aberto e o modelo baixado (`ol
 
 Para desativar os recursos de nuvem do Ollama: `setx OLLAMA_NO_CLOUD 1`, depois feche o Ollama pelo ícone da bandeja e abra de novo.
 
+## Iniciar junto com o Windows
+
+Execute `ativar_inicio_automatico.bat` (duplo clique). O sistema passa a abrir quando você entrar no Windows, com a janela minimizada, e o navegador abre quando o servidor estiver pronto. Para desfazer: `desativar_inicio_automatico.bat`.
+Ele inicia no seu logon, não antes dele. O Ollama também precisa estar ativo na inicialização (Gerenciador de Tarefas → Aplicativos de inicialização).
+
 ## Acesso pela rede (somente com autorização da STI/UFMA)
 
 PowerShell como administrador:
