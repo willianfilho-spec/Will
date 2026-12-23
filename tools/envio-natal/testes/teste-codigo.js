@@ -160,17 +160,7 @@ function criarAmbiente(opcoes) {
         });
       },
     },
-    DriveApp: {
-      getFileById: (id) => {
-        if (opt.cartaoAusente) throw new Error('File not found: ' + id);
-        return {
-          getName: () => 'cartao-natal-dioac-ufma-vinho-portrait.png',
-          getSize: () => 1267631,
-          getMimeType: () => 'image/png',
-          getBlob: () => ({ getName: () => 'cartao-natal-dioac-ufma-vinho-portrait.png' }),
-        };
-      },
-    },
+
     MailApp: {
       getRemainingDailyQuota: () => ambiente.cotas,
     },
@@ -487,56 +477,59 @@ teste('teste controlado envia uma vez com assunto marcado', () => {
   contem(ambiente.enviados[0].assunto, '[TESTE]');
 });
 
-teste('cartão entra no corpo do e-mail como imagem inline (cid:)', () => {
+teste('cartão é desenhado no corpo do e-mail, sem imagem externa', () => {
   const planilha = planilhaCom([['Ana Souza', 'ana@exemplo.br', 'Instituto A']]);
   const { contexto, ambiente } = criarAmbiente({ planilha });
-  executarNoContexto(contexto, 'CONFIG.CARTAO_ID = "id-do-cartao"; CONFIG.SO_TESTE = false; enviarMensagemNatal();');
+  executarNoContexto(contexto, 'CONFIG.SO_TESTE = false; enviarMensagemNatal();');
 
   igualdade(ambiente.enviados.length, 1);
   const envio = ambiente.enviados[0];
-  verdadeiro(envio.inline && envio.inline.cartao, 'blob do cartão passado como inlineImages');
-  contem(envio.html, 'cid:cartao', 'HTML referencia o cartão por cid');
-  contem(envio.html, 'Cartão de Natal da DIOAC', 'texto alternativo da imagem');
-  verdadeiro(
-    envio.html.indexOf('cid:cartao') > envio.html.indexOf('Olá, Ana'),
-    'cartão vem depois da saudação'
-  );
+  contem(envio.html, '#8D0333', 'fundo vinho do tema');
+  contem(envio.html, '#D4B277', 'moldura dourada');
+  contem(envio.html, '>60<', 'emblema 60 anos');
+  contem(envio.html, 'Feliz Natal', 'título do cartão');
+  contem(envio.html, 'SEMPRE MAIS', 'lema do emblema');
+  contem(envio.html, 'NATAL 2026', 'rodapé');
+  verdadeiro(envio.html.indexOf('cid:') === -1, 'sem imagem externa');
+  verdadeiro(!envio.inline, 'sem inlineImages');
+  verdadeiro(envio.html.indexOf('<table') >= 0, 'cartão em tabela (compatível com e-mail)');
 });
 
-teste('sem CARTAO_ID o e-mail sai sem imagem', () => {
+teste('cartão personaliza a saudação e a mensagem', () => {
   const planilha = planilhaCom([['Ana Souza', 'ana@exemplo.br', 'Instituto A']]);
   const { contexto, ambiente } = criarAmbiente({ planilha });
-  executarNoContexto(contexto, 'CONFIG.CARTAO_ID = ""; CONFIG.SO_TESTE = false; enviarMensagemNatal();');
+  executarNoContexto(contexto, 'CONFIG.SO_TESTE = false; enviarMensagemNatal();');
   const envio = ambiente.enviados[0];
-  verdadeiro(!envio.inline || !envio.inline.cartao, 'nenhuma imagem inline');
-  verdadeiro(envio.html.indexOf('cid:') === -1, 'HTML sem referência a imagem');
+  contem(envio.html, 'Olá, Ana,', 'saudação com o primeiro nome');
+  contem(envio.html, 'a todos da Instituto A', 'instituição na mensagem');
+  contem(envio.html, 'dioac.proen@ufma.br', 'assinatura com o e-mail da DIOAC');
+  contem(envio.corpo, 'Olá, Ana,', 'texto simples também personalizado');
 });
 
-teste('cartão configurado mas ilegível interrompe o envio', () => {
+teste('tema do cartão muda as cores', () => {
+  const planilha = planilhaCom([['Ana Souza', 'ana@exemplo.br', '']]);
+  const { contexto, ambiente } = criarAmbiente({ planilha });
+  executarNoContexto(contexto, 'CONFIG.CARTAO_TEMA = "creme"; CONFIG.SO_TESTE = false; enviarMensagemNatal();');
+  const envio = ambiente.enviados[0];
+  contem(envio.html, '#F4ECE0', 'fundo creme');
+  contem(envio.html, '#8D0333', 'destaque vinho');
+  verdadeiro(envio.html.indexOf('background-color:#8D0333') === -1, 'não usa o fundo vinho do tema padrão');
+});
+
+teste('cartão desligado envia só o texto', () => {
   const planilha = planilhaCom([['Ana Souza', 'ana@exemplo.br', 'Instituto A']]);
-  const { contexto, ambiente } = criarAmbiente({ planilha, cartaoAusente: true });
-  let mensagem = '';
-  try {
-    executarNoContexto(contexto, 'CONFIG.CARTAO_ID = "id-errado"; executarEnvio_({dryRun:false})');
-  } catch (erro) {
-    mensagem = erro.message;
-  }
-  contem(mensagem, 'não pôde ser lido', 'erro explicativo');
-  igualdade(ambiente.enviados.length, 0, 'nada foi enviado sem o cartão');
+  const { contexto, ambiente } = criarAmbiente({ planilha });
+  executarNoContexto(contexto, 'CONFIG.CARTAO_ATIVO = false; CONFIG.SO_TESTE = false; enviarMensagemNatal();');
+  const envio = ambiente.enviados[0];
+  verdadeiro(envio.html.indexOf('<table') === -1, 'sem cartão em tabela');
+  contem(envio.html, 'Olá, Ana,', 'mensagem em texto');
+  verdadeiro(envio.corpo.indexOf('SEMPRE MAIS') === -1, 'texto sem emblema do cartão');
 });
 
-teste('diagnóstico informa o cartão encontrado', () => {
+teste('diagnóstico informa as configurações do cartão', () => {
   const { contexto } = criarAmbiente({ planilha: planilhaCom([]) });
-  const info = executarNoContexto(contexto, 'CONFIG.CARTAO_ID = "id-do-cartao"; verificarConfiguracao()');
-  igualdade(info.cartao.configurado, true);
-  igualdade(info.cartao.imagem, true);
-  igualdade(info.cartao.tamanhoKb, 1238);
-});
-
-teste('diagnóstico avisa quando o cartão não pode ser lido', () => {
-  const { contexto } = criarAmbiente({ planilha: planilhaCom([]), cartaoAusente: true });
-  const info = executarNoContexto(contexto, 'CONFIG.CARTAO_ID = "id-errado"; verificarConfiguracao()');
-  contem(info.avisoCartao, 'não pôde ser lido');
+  const info = executarNoContexto(contexto, 'verificarConfiguracao()');
+  igualdade(info.cartao, { ativo: true, tema: 'vinho', larguraPx: 600 });
 });
 
 teste('limite por execução é respeitado', () => {

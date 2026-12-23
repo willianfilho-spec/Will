@@ -29,7 +29,7 @@ mais estável para o que você precisa — e é ele que a UFMA já usa em planil
 |---|---|
 | Lista de parceiros | sua planilha do Google (aba `Parceiros`) |
 | Código do envio | Apps Script vinculado à planilha |
-| Cartão no corpo do e-mail | imagem inline (`cid:`), arquivo no Drive da DIOAC |
+| Cartão no corpo do e-mail | desenhado em HTML pelo próprio script (~2,5 KB, sem imagem) |
 | Agendamento | 24/12/2026, 19h (fuso America/Fortaleza) |
 | Controle de quem recebeu | colunas `Status` e `Data envio` da planilha |
 | Histórico dos envios | aba `Historico`, criada pelo próprio script |
@@ -110,46 +110,46 @@ Se usou a forma B (projeto avulso), cole o **link** da planilha em
 PLANILHA_ID: 'https://docs.google.com/spreadsheets/d/xxxxxxxx/edit',
 ```
 
-### Passo 4 — Colocar o cartão dentro do e-mail
+### Passo 4 — Conferir o cartão (não precisa fazer nada)
 
-O cartão vai **no corpo da mensagem**, como imagem — não em anexo. Para isso ele
-precisa estar no Google Drive da conta da DIOAC.
+O cartão **já está dentro do código**. Ele é desenhado em HTML pelo próprio
+script, no momento do envio: moldura dourada, fundo vinho, emblema dos 60 anos,
+título, saudação, mensagem, assinatura e rodapé. Não há imagem anexa, não há
+arquivo no Drive, não há nada para subir em lugar nenhum.
 
-1. Suba o cartão no Drive da conta `dioac.proen@ufma.br`. A cópia que está nesta
-   pasta (`cartao-natal.png`, 1080×1350 px) serve.
-2. Botão direito no arquivo → **Compartilhar → Copiar link**. Não precisa
-   liberar para "qualquer pessoa": basta o arquivo estar na conta, ou
-   compartilhado com ela.
-3. No `CONFIG`, cole o link:
+Rode **`verificarConfiguracao`** e confira:
 
-   ```js
-   CARTAO_ID: 'https://drive.google.com/file/d/xxxxxxxx/view',
-   ```
+```json
+"cartao": { "ativo": true, "tema": "vinho", "larguraPx": 600 }
+```
 
-4. Rode **`verificarConfiguracao`** de novo. Deve aparecer:
+Por que HTML e não o PNG do cartão:
 
-   ```json
-   "cartao": { "configurado": true, "nome": "cartao-natal.png", "tamanhoKb": 1238, "tipo": "image/png", "imagem": true }
-   ```
+| | Cartão em HTML (atual) | PNG anexado/inline |
+|---|---|---|
+| Peso no e-mail | ~2,5 KB | 1,2 MB |
+| Nítidez | vetorial, fica perfeito em qualquer tela | depende da resolução |
+| Imagem bloqueada | nunca — é texto | alguns clientes bloqueiam |
+| Acessibilidade | texto legível por leitor de tela | imagem sem descrição |
+| Manutenção | edita as cores e os textos no `CONFIG` | precisa gerar e subir outro arquivo |
 
-Como o cartão entra no e-mail:
+Para mudar o visual, mexa no `CONFIG`:
 
-- Ele é enviado como **imagem inline** (`cid:cartao`), referenciada no HTML. É o
-  mecanismo que o Gmail, o Outlook e o Apple Mail respeitam. Um `data:` URI
-  (base64 dentro do HTML) não serve: o Gmail descarta.
-- Aparece logo **abaixo da saudação**, centralizado, com largura máxima de 600 px
-  (`CARTAO_LARGURA_PX`). No celular ele se ajusta sozinho.
-- Se a imagem não carregar, aparece o texto de `CARTAO_TEXTO_ALTERNATIVO`.
-- **Se o cartão estiver configurado e não puder ser lido, o envio é interrompido**
-  com mensagem de erro — em vez de saírem dezenas de e-mails sem a imagem.
+```js
+CARTAO_ATIVO: true,        // false = envia só o texto, sem cartão
+CARTAO_TEMA: 'vinho',      // 'vinho', 'creme' ou 'noite'
+CARTAO_LARGURA_PX: 600,    // largura máxima no e-mail
+CARTAO_TITULO: 'Feliz Natal',
+CARTAO_SUBTITULO: 'E UM EXCELENTE 2027!',
+SAUDACAO: 'Olá, {nome},',  // {nome} vira o nome de cada parceiro
+```
 
-Duas observações sobre o arquivo atual:
+Os textos da mensagem ficam em `MENSAGEM`, `DESPEDIDA`, `ASSINATURA` e `RODAPE`.
+O `{nome}` e o `{instituicao}` são trocados pelos dados de cada linha da
+planilha; se a instituição estiver vazia, o texto usa "sua equipe".
 
-- Ele tem **1,2 MB** e canal alfa (transparência). Funciona, mas é pesado para
-  celular. Se quiser mais leve, exporte uma cópia em **JPG** (cai para uns
-  200 KB) e troque o link em `CARTAO_ID`.
-- O Outlook de desktop (motor do Word) renderiza mal PNG com transparência. Se a
-  maioria dos parceiros usa Outlook, prefira o JPG com fundo sólido.
+> O arquivo `cartao-natal.png` desta pasta é só a arte de referência que gerou o
+> desenho. O script não usa mais ele.
 
 ### Passo 5 — Configurar o fuso horário
 
@@ -303,8 +303,8 @@ enviado. A planilha e o histórico ficam intactos.
 | `Cota excedida` | limite diário de e-mails da conta | o script registra `ERRO`; rode de novo no dia seguinte |
 | Parceiro não recebeu | spam / filtro da instituição dele | peça para ele marcar como "não é spam" e reenvie |
 | Tela "app não verificado" | normal em script próprio | **Avançado → Ir para (projeto) (não seguro) → Permitir** |
-| `O cartão de CONFIG.CARTAO_ID não pôde ser lido` | arquivo fora do Drive da conta, ou link errado | suba o cartão na conta da DIOAC e recoloque o link (passo 4) |
-| O e-mail chegou sem o cartão | `CARTAO_ID` vazio | preencha com o link do arquivo no Drive |
+| `Tema "xxx" não existe` | `CARTAO_TEMA` com valor errado | use `vinho`, `creme` ou `noite` |
+| O e-mail chegou sem o cartão | `CARTAO_ATIVO: false` | troque para `true` |
 
 ---
 
@@ -341,8 +341,8 @@ Cobertura atual: leitura de cabeçalhos (com e sem acento, variações de nome),
 simulação, envio personalizado, idempotência (não reenviar), e-mail inválido,
 e-mail duplicado, falha isolada sem interromper a lista, erro claro de cabeçalho
 ausente, criação e substituição do agendamento, recusa de data no passado, avisos
-de fuso e de conta, a versão HTML, o cartão como imagem inline (`cid:`), o e-mail
-sem cartão e a interrupção do envio quando o cartão não pode ser lido.
+de fuso e de conta, a versão HTML, o cartão desenhado no corpo do e-mail (cores,
+título, emblema, personalização, tema alternativo) e o e-mail sem cartão.
 
 **O que os testes não cobrem:** a autorização real na tela do Google, a entrega
 de fato na caixa do parceiro e o comportamento do gatilho dentro da infraestrutura
@@ -358,5 +358,5 @@ com a simulação do passo 8.
 | `Codigo.gs` | o script que vai para o Apps Script |
 | `README.md` | este passo a passo |
 | `testes/teste-codigo.js` | testes da lógica (rodam no Node) |
-| `cartao-natal.png` | cópia de trabalho do cartão (o arquivo que o script lê fica no Drive) |
+| `cartao-natal.png` | arte de referência que gerou o desenho — o script não usa mais |
 | `.gitignore` | impede que lista de contatos e o cartão entrem no GitHub |
