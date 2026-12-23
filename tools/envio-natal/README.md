@@ -148,8 +148,9 @@ Os textos da mensagem ficam em `MENSAGEM`, `DESPEDIDA`, `ASSINATURA` e `RODAPE`.
 O `{nome}` e o `{instituicao}` são trocados pelos dados de cada linha da
 planilha; se a instituição estiver vazia, o texto usa "sua equipe".
 
-> O arquivo `cartao-natal.png` desta pasta é só a arte de referência que gerou o
-> desenho. O script não usa mais ele.
+> O PNG do cartão (arte de referência) não é mais necessário: o script desenha
+> tudo em HTML. Se quiser ver o resultado antes de enviar, abra
+> [`previa-do-cartao.html`](previa-do-cartao.html) no navegador.
 
 ### Passo 5 — Configurar o fuso horário
 
@@ -328,6 +329,21 @@ enviado. A planilha e o histórico ficam intactos.
 
 ---
 
+## Ver o cartão antes de enviar
+
+Abra [`previa-do-cartao.html`](previa-do-cartao.html) no navegador (dois cliques).
+A prévia é gerada pelo próprio `Codigo.gs`, então mostra exatamente o que vai sair
+no e-mail — inclusive com nome e instituição de exemplo. Ela traz os três temas,
+para você escolher.
+
+Depois de mudar textos ou cores no `CONFIG`, regenere a prévia:
+
+```bash
+node testes/gerar-previa.js
+```
+
+---
+
 ## Testes
 
 A lógica do script é testada fora do Google, com versões falsas dos serviços
@@ -358,5 +374,6 @@ com a simulação do passo 8.
 | `Codigo.gs` | o script que vai para o Apps Script |
 | `README.md` | este passo a passo |
 | `testes/teste-codigo.js` | testes da lógica (rodam no Node) |
-| `cartao-natal.png` | arte de referência que gerou o desenho — o script não usa mais |
-| `.gitignore` | impede que lista de contatos e o cartão entrem no GitHub |
+| `testes/gerar-previa.js` | gera a prévia do cartão a partir do `Codigo.gs` |
+| `previa-do-cartao.html` | o cartão como vai chegar no e-mail (abra no navegador) |
+| `.gitignore` | impede que lista de contatos entre no GitHub |
