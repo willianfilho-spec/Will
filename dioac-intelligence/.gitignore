@@ -1,0 +1,12 @@
+# Repositorio publico: dados operacionais e documentos adicionados nunca vao para o Git
+.venv/
+__pycache__/
+data/
+logs/
+backups/
+knowledge_base/normas/*
+knowledge_base/resolucoes/*
+knowledge_base/manuais/*
+knowledge_base/procedimentos/*
+!knowledge_base/*/.gitkeep
+knowledge_base/catalogo.csv

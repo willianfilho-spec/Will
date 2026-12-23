@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIOAC Intelligence | UFMA</title>
+<style>
+:root{--vinho:#681a2d;--tinta:#231f22;--mudo:#615a5f;--linha:#e2dcde;--fundo:#f6f5f3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+header{background:var(--vinho);color:#fff;padding:12px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1}
+header span{font-size:13px}
+main{max-width:860px;margin:0 auto;padding:20px}
+.cartao{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:18px;margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #cbc3c6;border-radius:7px;margin-bottom:12px}
+textarea{min-height:120px;resize:vertical}
+button{font:inherit;background:var(--vinho);color:#fff;border:0;border-radius:7px;padding:9px 18px;cursor:pointer}
+button.sec{background:#fff;color:var(--vinho);border:1px solid var(--vinho)}
+header button{background:transparent;border:1px solid #fff8;padding:4px 12px}
+button:disabled{opacity:.5;cursor:default}
+.linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mudo{color:var(--mudo);font-size:13px}
+.aviso{background:#fdf7ec;border:1px solid #ecd9b5;color:#6b4610;border-radius:7px;padding:9px 12px;margin:8px 0;font-size:14px}
+.erro{background:#fcf1f0;border-color:#efcdca;color:#8d2824}
+#resposta{white-space:pre-wrap;overflow-wrap:anywhere}
+details{border-top:1px solid var(--linha);padding:8px 0}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+details p{white-space:pre-wrap;font-size:13.5px;margin:6px 0}
+h2{font-size:15px;margin:0 0 8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>DIOAC Intelligence <span>· protótipo local · PROEN/UFMA</span></h1>
+  <span id="estado" role="status"></span>
+  <button id="sair" hidden>Sair</button>
+</header>
+<main>
+  <form id="login" class="cartao">
+    <label for="usuario">Usuário</label><input id="usuario" autocomplete="username" required>
+    <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+    <button>Entrar</button>
+    <div id="erroLogin" class="aviso erro" hidden></div>
+  </form>
+
+  <div id="app" hidden>
+    <div class="aviso">Você está usando um sistema de <b>Inteligência Artificial</b>. As respostas são rascunhos: um servidor deve conferir as fontes antes de orientar ou decidir. <b>Não informe dados pessoais.</b></div>
+    <form id="form" class="cartao">
+      <label for="pergunta">Dúvida, demanda ou texto a analisar</label>
+      <textarea id="pergunta" required minlength="3" placeholder="Ex.: Quantos períodos um estudante pode trancar o curso?"></textarea>
+      <div class="linha">
+        <button id="enviar">Consultar</button>
+        <button type="button" class="sec" id="parar" hidden>Parar</button>
+        <span class="mudo" id="contador"></span>
+        <span class="mudo">Cada consulta é analisada isoladamente. Ctrl+Enter envia.</span>
+      </div>
+    </form>
+    <section id="saida" class="cartao" hidden>
+      <div id="infos"></div>
+      <div id="resposta" aria-live="polite"></div>
+      <div id="avisos"></div>
+      <div class="linha">
+        <button class="sec" id="copiar" hidden>Copiar rascunho com fontes</button>
+        <span class="mudo" id="metricas"></span>
+      </div>
+    </section>
+    <section id="blocoFontes" class="cartao" hidden>
+      <h2>Fontes entregues ao modelo</h2>
+      <div id="fontes"></div>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let token = sessionStorage.getItem("dioac") || "";
+let controle = null, fontes = [], maximo = 4000;
+
+const cab = () => ({ "Content-Type": "application/json", Authorization: "Bearer " + token });
+const el = (tag, texto, classe) => {
+  const e = document.createElement(tag);
+  e.textContent = texto;
+  if (classe) e.className = classe;
+  return e;
+};
+
+function mostrar(logado) {
+  $("login").hidden = logado;
+  $("app").hidden = !logado;
+  $("sair").hidden = !logado;
+  if (!logado) $("estado").textContent = "";
+}
+
+function deslogar() {
+  token = "";
+  sessionStorage.removeItem("dioac");
+  mostrar(false);
+}
+
+async function estado() {
+  if (!token) return mostrar(false);
+  const r = await fetch("api/estado", { headers: cab() });
+  if (!r.ok) return deslogar();
+  const e = await r.json();
+  mostrar(true);
+  maximo = e.max_pergunta;
+  contar();
+  const modelo = !e.ollama ? "Ollama desligado" : !e.modelo_disponivel ? "modelo " + e.modelo + " não instalado" : e.modelo + " pronto";
+  $("estado").textContent = modelo + " · " + e.trechos + " trechos · " + e.usuario;
+  $("estado").title = e.problemas.join("\n");
+}
+
+function contar() {
+  const n = $("pergunta").value.length;
+  $("contador").textContent = n + " / " + maximo;
+  $("enviar").disabled = n > maximo || controle !== null;
+}
+
+$("login").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("erroLogin").hidden = true;
+  const r = await fetch("api/entrar", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ usuario: $("usuario").value, senha: $("senha").value })
+  });
+  if (!r.ok) {
+    $("erroLogin").textContent = (await r.json()).detail;
+    $("erroLogin").hidden = false;
+    return;
+  }
+  token = (await r.json()).token;
+  sessionStorage.setItem("dioac", token);
+  $("senha").value = "";
+  estado();
+});
+
+$("sair").addEventListener("click", async () => {
+  if (controle) controle.abort();
+  await fetch("api/sair", { method: "POST", headers: cab() });
+  deslogar();
+});
+
+function mostrarFontes(lista) {
+  fontes = lista;
+  $("blocoFontes").hidden = false;
+  $("fontes").replaceChildren(...lista.map((f, i) => {
+    const d = document.createElement("details");
+    d.append(el("summary", "[" + (i + 1) + "] " + f.titulo + (f.secao ? " · " + f.secao : "") + " (" + f.tipo + ")"));
+    d.append(el("p", "Situação: " + f.vigencia, "mudo"));
+    if (f.alteracao) d.append(el("p", f.alteracao, "aviso"));
+    d.append(el("p", f.texto));
+    return d;
+  }));
+  if (!lista.length) $("fontes").append(el("p", "Nenhum trecho localizado.", "mudo"));
+}
+
+// negrito e títulos do modelo, montados com textContent (nada vira HTML)
+function formatar(alvo) {
+  const texto = alvo.textContent.replace(/^#{1,6}\s+(.*)$/gm, "**$1**");
+  alvo.replaceChildren(...texto.split(/\*\*([^\n]+?)\*\*/).map((p, i) =>
+    i % 2 ? el("b", p) : document.createTextNode(p)));
+}
+
+function tratar(m) {
+  if (m.tipo === "fontes") mostrarFontes(m.fontes);
+  else if (m.tipo === "info") $("infos").append(el("div", m.texto, "aviso"));
+  else if (m.tipo === "texto") {
+    if (!$("resposta").dataset.real) { $("resposta").textContent = ""; $("resposta").dataset.real = "1"; }
+    $("resposta").append(m.texto);
+  } else if (m.tipo === "substituir") $("resposta").textContent = m.texto;
+  else if (m.tipo === "erro") $("avisos").append(el("div", m.texto, "aviso erro"));
+  else if (m.tipo === "fim") {
+    formatar($("resposta"));
+    m.avisos.forEach((a) => $("avisos").append(el("div", a, "aviso")));
+    const x = m.metricas;
+    $("metricas").textContent = x.segundos + " s · " + (x.tokens_entrada ?? "?") + " tokens de entrada · " +
+      (x.tokens_saida ?? "?") + " de saída" + (x.tokens_por_segundo ? " · " + x.tokens_por_segundo + " tokens/s" : "");
+    $("copiar").hidden = false;
+  }
+}
+
+$("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (controle) return;
+  controle = new AbortController();
+  ["infos", "avisos", "fontes"].forEach((i) => $(i).replaceChildren());
+  $("metricas").textContent = "";
+  $("copiar").hidden = true;
+  $("blocoFontes").hidden = true;
+  $("saida").hidden = false;
+  delete $("resposta").dataset.real;
+  $("resposta").textContent = "Consultando a base e aguardando o modelo. A primeira resposta pode levar alguns minutos.";
+  $("parar").hidden = false;
+  contar();
+  try {
+    const r = await fetch("api/perguntar", {
+      method: "POST", headers: cab(), signal: controle.signal,
+      body: JSON.stringify({ pergunta: $("pergunta").value })
+    });
+    if (r.status === 401) return deslogar();
+    if (!r.ok) {
+      const d = (await r.json()).detail;
+      throw new Error(typeof d === "string" ? d : "Verifique a demanda digitada.");
+    }
+    const leitor = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let resto = "";
+    for (;;) {
+      const { value, done } = await leitor.read();
+      if (done) break;
+      const linhas = (resto + value).split("\n");
+      resto = linhas.pop();
+      linhas.filter(Boolean).forEach((l) => tratar(JSON.parse(l)));
+    }
+  } catch (e) {
+    $("avisos").append(el("div", e.name === "AbortError" ? "Consulta interrompida. O texto acima está incompleto." : e.message, "aviso erro"));
+  } finally {
+    if (!$("resposta").dataset.real) $("resposta").textContent = "";
+    controle = null;
+    $("parar").hidden = true;
+    contar();
+  }
+});
+
+$("parar").addEventListener("click", () => controle && controle.abort());
+$("pergunta").addEventListener("input", contar);
+$("pergunta").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !$("enviar").disabled) $("form").requestSubmit();
+});
+
+$("copiar").addEventListener("click", async () => {
+  const avisos = [...$("avisos").children].map((e) => "AVISO: " + e.textContent);
+  const texto = ["RASCUNHO GERADO POR IA. Requer validação de servidor.", "", $("resposta").textContent, "",
+    ...avisos, "Fontes:", ...fontes.map((f, i) => "[" + (i + 1) + "] " + f.titulo + (f.secao ? ", " + f.secao : "") + ". Situação: " + f.vigencia)].join("\n");
+  try {
+    await navigator.clipboard.writeText(texto);
+  } catch {
+    // acesso por http na rede não libera a área de transferência moderna
+    const t = document.createElement("textarea");
+    t.value = texto;
+    document.body.append(t);
+    t.select();
+    document.execCommand("copy");
+    t.remove();
+  }
+  $("copiar").textContent = "Copiado";
+  setTimeout(() => ($("copiar").textContent = "Copiar rascunho com fontes"), 2000);
+});
+
+estado();
+</script>
+</body>
+</html>
