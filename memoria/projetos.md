@@ -1,6 +1,6 @@
 # Projetos
 
-Atualizado em: 2026-12-03
+Atualizado em: 2026-12-23
 Um bloco por projeto: objetivo, local, estado, próximos passos. Estado vem de evidência (commit, teste, README); quando não houver, dizer "não verificado".
 
 ## Folha Clara (editor de PDF no navegador)
@@ -33,3 +33,8 @@ Um bloco por projeto: objetivo, local, estado, próximos passos. Estado vem de e
 - [2026-11-25] Regra de conteúdo: o Manual do Coordenador SIGAA 2026 é a única referência para o Portal da Coordenação; o guia de 2023 saiu da base. Fontes secundárias entram como "material de apoio", com nota de conferência quando a citação não bate com a norma — origem: pedido do usuário; confiança: alta
 - [2026-12-03] Interface: paleta vinho original mantida, com a logo UFMA 60 anos. "Atualizar base" guarda as importações no navegador (localStorage) e exporta pacote .json; não altera a base publicada. Testado no navegador com arquivo .md e pacote; importação de PDF/DOCX não testada nesta mudança — origem: pedido do usuário e testes da sessão; confiança: alta
 - [2026-11-25] Calendário 2027 entrou como minuta sem número; substituir quando a resolução for publicada — origem: arquivo enviado; confiança: alta
+
+## Envio de Natal (Apps Script)
+- Local: `tools/envio-natal/` (`Codigo.gs`, `README.md`, `testes/teste-codigo.js`, `.gitignore`).
+- Objetivo: mensagem individual de Natal aos parceiros da DIOAC, agendada para 24/12 às 19h no fuso America/Fortaleza, enviada a partir da conta institucional da Diretoria.
+- [2026-12-23] Estado: script e passo a passo entregues; 17 testes de lógica aprovados no Node com serviços simulados (planilha, Gmail, agendador). Pendente: instalar na conta da DIOAC, autorizar, rodar o teste controlado e criar o gatilho — origem: esta sessão; confiança: alta

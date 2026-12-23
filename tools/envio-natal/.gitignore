@@ -1,0 +1,8 @@
+# Este repositório é público. Lista de parceiros e exportações ficam fora do Git:
+# a planilha dos parceiros vive no Google Drive, não aqui.
+*.csv
+*.xlsx
+*.ods
+parceiros*
+contatos*
+enviados*

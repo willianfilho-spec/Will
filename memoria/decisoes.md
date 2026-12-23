@@ -1,6 +1,6 @@
 # Decisões
 
-Atualizado em: 2026-11-28
+Atualizado em: 2026-12-23
 Formato: ID, data, decisão, justificativa, alternativas, consequências, status (vigente | substituída por D-XXX). Nunca apagar; substituir.
 
 ## D-001 [2026-11-17] Memória vive no repositório git
@@ -47,4 +47,11 @@ Formato: ID, data, decisão, justificativa, alternativas, consequências, status
 - Justificativa: os containers são descartáveis; o script reinstala as duas ferramentas em toda sessão nova sem alterar este repositório público.
 - Alternativas: instalar a cada sessão manualmente; criar um ambiente novo.
 - Consequências: comandos testados isoladamente nesta sessão (Graphify num projeto de exemplo, um revisor EGM num rascunho). O script completo não foi provado: só roda na próxima sessão com container novo. Conferir com `graphify --help` e `claude plugin list`. `/graphify .` e `graphify claude install` não foram rodados neste repositório.
+- Status: vigente. Origem: pedido do usuário; confiança: alta.
+
+## D-008 [2026-12-23] Envio de Natal por Google Apps Script, não por SMTP local
+- Decisão: mensagem de Natal aos parceiros da DIOAC enviada por script do Google Apps Script vinculado à planilha de parceiros, agendado para 24/12 às 19h no fuso America/Fortaleza, um e-mail individual por parceiro, assinatura da equipe DIOAC/PROEN/UFMA. Entregue em `tools/envio-natal/`.
+- Justificativa: o e-mail institucional da UFMA é Google Workspace. O Google encerrou o acesso por usuário e senha em apps externos em maio/2025; o app password depende de verificação em duas etapas e é revogado a cada troca de senha. O Apps Script roda dentro da própria conta, sem senha armazenada e sem depender de computador ligado no horário.
+- Alternativas: script Python local com OAuth2 ou app password + Agendador de Tarefas do Windows (exige PC ligado e credenciais); envio único com todos em BCC (mais rápido, mas expõe a lista e parece disparo em massa).
+- Consequências: o script não foi executado no Google nesta sessão — só a lógica foi testada, com serviços simulados. A autorização real e o gatilho só se confirmam na conta da DIOAC. A lista de parceiros fica na planilha do Drive, fora do Git (`.gitignore` na pasta).
 - Status: vigente. Origem: pedido do usuário; confiança: alta.
