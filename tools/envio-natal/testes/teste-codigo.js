@@ -119,6 +119,7 @@ class PlanilhaFalsa {
   getName() { return this.nome; }
   getUrl() { return 'https://docs.google.com/spreadsheets/d/falsa'; }
   getSheetByName(nome) { return this.abas[nome] || null; }
+  getSheets() { return Object.keys(this.abas).map((k) => this.abas[k]); }
 
   insertSheet(nome) {
     const aba = new AbaFalsa(nome, []);
@@ -486,6 +487,32 @@ teste('Google Contacts sem sobrenome ainda funciona', () => {
   const { contexto } = criarAmbiente({ planilha });
   const parceiros = executarNoContexto(contexto, 'lerParceiros_()');
   igualdade(parceiros[0].nome, 'Fulano');
+});
+
+teste('usa a única aba quando o nome configurado não existe', () => {
+  const planilha = new PlanilhaFalsa('Contatos', [
+    new AbaFalsa('Sheet1', [CABECALHO, ['Ana Souza', 'ana@exemplo.br', 'Instituto A']]),
+  ]);
+  const { contexto } = criarAmbiente({ planilha });
+  const parceiros = executarNoContexto(contexto, 'lerParceiros_()');
+  igualdade(parceiros.length, 1, 'leu a aba Sheet1 mesmo com ABA_PARCEIROS = Parceiros');
+  igualdade(parceiros[0].nome, 'Ana Souza');
+});
+
+teste('com várias abas e nenhuma com o nome, o erro lista as abas', () => {
+  const planilha = new PlanilhaFalsa('Contatos', [
+    new AbaFalsa('Painel', [['x']]),
+    new AbaFalsa('Contatos', [CABECALHO]),
+  ]);
+  const { contexto } = criarAmbiente({ planilha });
+  let mensagem = '';
+  try {
+    executarNoContexto(contexto, 'lerParceiros_()');
+  } catch (erro) {
+    mensagem = erro.message;
+  }
+  contem(mensagem, 'Painel', 'nome das abas disponíveis no erro');
+  contem(mensagem, 'ABA_PARCEIROS', 'diz o que ajustar');
 });
 
 teste('diagnóstico informa contagem de pendentes e cota', () => {

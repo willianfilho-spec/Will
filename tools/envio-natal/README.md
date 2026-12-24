@@ -312,7 +312,7 @@ enviado. A planilha e o histórico ficam intactos.
 
 | Mensagem / sintoma | Causa | O que fazer |
 |---|---|---|
-| `Não encontrei a aba "Parceiros"` | a aba tem outro nome | mude `ABA_PARCEIROS` no `CONFIG` |
+| A aba `Parceiros` não existe | a aba tem outro nome (comum ao importar `.csv`) | se for a única aba da planilha, o script a usa sozinho; se houver várias, o erro lista os nomes e você ajusta `ABA_PARCEIROS` |
 | `Não reconheci as colunas de nome e e-mail` | cabeçalho diferente ou fora da linha 1 | renomeie para `Nome` e `E-mail` na linha 1 |
 | `Este script não está vinculado a uma planilha` | projeto avulso sem ID | cole o link em `PLANILHA_ID` |
 | A planilha é `.xlsx` | o Apps Script não vincula arquivo do Excel | **Arquivo → Salvar como Google Planilhas** e use a cópia |

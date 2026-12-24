@@ -189,7 +189,7 @@ function verificarConfiguracao() {
     const planilha = obterPlanilha_();
     info.planilha = planilha.getName();
     info.urlPlanilha = planilha.getUrl();
-    const aba = obterAba_(planilha, CONFIG.ABA_PARCEIROS, false);
+    const aba = obterAbaDeParceiros_(planilha);
     info.abaEncontrada = aba ? aba.getName() : '(não encontrada)';
     if (aba) {
       const mapa = mapearColunas_(aba);
@@ -311,10 +311,9 @@ function executarEnvio_(opcoes) {
   const limite = opt.limite || CONFIG.LIMITE_POR_EXECUCAO;
 
   const planilha = obterPlanilha_();
-  const aba = obterAba_(planilha, CONFIG.ABA_PARCEIROS, false);
+  const aba = obterAbaDeParceiros_(planilha);
   if (!aba) {
-    throw new Error('Não encontrei a aba "' + CONFIG.ABA_PARCEIROS +
-      '". Confira o nome em CONFIG.ABA_PARCEIROS.');
+    throw new Error('A planilha não tem nenhuma aba.');
   }
   const mapa = mapearColunas_(aba);
   if (!temColunasDeContato_(mapa)) {
@@ -583,6 +582,25 @@ function obterAba_(planilha, nome, criarSeAusente) {
   return planilha.insertSheet(nome);
 }
 
+/**
+ * Aba com a lista de parceiros. Se o nome configurado não existir e a planilha
+ * tiver uma única aba, usa essa aba e avisa no log — é o caso de quem importou
+ * um .csv e a aba ficou com o nome do arquivo ou "Sheet1".
+ */
+function obterAbaDeParceiros_(planilha) {
+  const direta = planilha.getSheetByName(CONFIG.ABA_PARCEIROS);
+  if (direta) return direta;
+  const abas = planilha.getSheets();
+  if (abas.length === 1) {
+    console.log('A aba "' + CONFIG.ABA_PARCEIROS + '" não existe; usando a única aba ' +
+      'disponível: "' + abas[0].getName() + '".');
+    return abas[0];
+  }
+  if (abas.length === 0) return null;
+  throw new Error('Não encontrei a aba "' + CONFIG.ABA_PARCEIROS + '". Abas disponíveis: ' +
+    abas.map(function (a) { return a.getName(); }).join(', ') + '. Ajuste CONFIG.ABA_PARCEIROS.');
+}
+
 function normalizar_(texto) {
   return String(texto === null || texto === undefined ? '' : texto)
     .normalize('NFD')
@@ -621,9 +639,9 @@ function mapearColunas_(aba) {
 
 function lerParceiros_() {
   const planilha = obterPlanilha_();
-  const aba = obterAba_(planilha, CONFIG.ABA_PARCEIROS, false);
+  const aba = obterAbaDeParceiros_(planilha);
   if (!aba) {
-    throw new Error('Não encontrei a aba "' + CONFIG.ABA_PARCEIROS + '".');
+    throw new Error('A planilha não tem nenhuma aba.');
   }
   const mapa = mapearColunas_(aba);
   if (!temColunasDeContato_(mapa)) {
