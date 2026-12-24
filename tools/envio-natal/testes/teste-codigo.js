@@ -446,6 +446,48 @@ teste('diagnóstico avisa quando a conta logada não é a da DIOAC', () => {
   contem(info.aviso, 'dioac.proen@ufma.br');
 });
 
+teste('lê exportação do Google Contacts (First Name + Last Name + E-mail 1 - Value)', () => {
+  const cabecalho = [
+    'First Name', 'Middle Name', 'Last Name', 'Phonetic First Name', 'Phonetic Middle Name',
+    'Phonetic Last Name', 'Name Prefix', 'Name Suffix', 'Nickname', 'File As',
+    'Organization Name', 'Organization Title', 'Organization Department', 'Birthday',
+    'Notes', 'Photo', 'Labels', 'E-mail 1 - Label', 'E-mail 1 - Value',
+    'E-mail 2 - Label', 'E-mail 2 - Value', 'Phone 1 - Label', 'Phone 1 - Value',
+  ];
+  const linha = new Array(23).fill('');
+  linha[0] = 'Fulano';
+  linha[2] = 'de Tal';
+  linha[10] = 'Instituto Exemplo';
+  linha[17] = 'Trabalho';
+  linha[18] = 'fulano@exemplo.br';
+
+  const planilha = new PlanilhaFalsa('Contatos', [
+    new AbaFalsa('Parceiros', [cabecalho, linha]),
+  ]);
+  const { contexto, ambiente } = criarAmbiente({ planilha });
+
+  const parceiros = executarNoContexto(contexto, 'lerParceiros_()');
+  igualdade(parceiros.length, 1);
+  igualdade(parceiros[0].nome, 'Fulano de Tal', 'nome composto de duas colunas');
+  igualdade(parceiros[0].email, 'fulano@exemplo.br');
+  igualdade(parceiros[0].instituicao, 'Instituto Exemplo', 'instituição vinda de Organization Name');
+
+  executarNoContexto(contexto, 'CONFIG.SO_TESTE = false; enviarMensagemNatal();');
+  contem(ambiente.enviados[0].html, 'Olá, Fulano,', 'saudação com o primeiro nome');
+});
+
+teste('Google Contacts sem sobrenome ainda funciona', () => {
+  const planilha = new PlanilhaFalsa('Contatos', [
+    new AbaFalsa('Parceiros', [
+      ['First Name', 'Last Name', 'E-mail 1 - Value'],
+      ['Fulano', '', 'fulano@exemplo.br'],
+    ]),
+  ]);
+  const { contexto } = criarAmbiente({ planilha });
+  const parceiros = executarNoContexto(contexto, 'lerParceiros_()');
+  igualdade(parceiros[0].nome, 'Fulano');
+});
+
 teste('diagnóstico informa contagem de pendentes e cota', () => {
   const planilha = planilhaCom([
     ['Ana Souza', 'ana@exemplo.br', 'Instituto A'],

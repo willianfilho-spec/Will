@@ -145,10 +145,19 @@ const TEMAS_CARTAO = {
 
 // Nomes de cabeçalho aceitos em cada coluna da planilha.
 // O script procura esses nomes na linha 1 (ignora maiúsculas e acentos).
+// Aceita tanto uma planilha montada à mão (Nome / E-mail / Instituição) quanto
+// a exportação do Google Contacts (First Name / Last Name / E-mail 1 - Value),
+// que é o formato que o contatos.google.com gera.
 const ALIAS_COLUNAS = {
   nome: ['nome', 'nome do parceiro', 'parceiro', 'contato', 'nome completo', 'nome do contato'],
-  email: ['email', 'e mail', 'email do parceiro', 'endereco de email', 'endereco eletronico', 'correio'],
-  instituicao: ['instituicao', 'orgao', 'empresa', 'unidade', 'lotacao', 'instituicao ou orgao'],
+  // Exportação do Google Contacts traz o nome dividido em duas colunas.
+  nomeProprio: ['first name', 'nome proprio', 'primeiro nome', 'given name'],
+  sobrenome: ['last name', 'sobrenome', 'family name', 'surname'],
+  nomeArquivo: ['file as', 'nome para arquivo'],
+  email: ['email', 'e mail', 'email do parceiro', 'endereco de email', 'endereco eletronico',
+    'correio', 'e mail 1 value', 'email 1 value', 'e mail value', 'email address'],
+  instituicao: ['instituicao', 'orgao', 'empresa', 'unidade', 'lotacao', 'instituicao ou orgao',
+    'organization name', 'organizacao', 'company'],
   status: ['status', 'situacao', 'status do envio', 'situacao do envio'],
   data: ['data envio', 'data do envio', 'data de envio', 'enviado em'],
   erro: ['erro', 'mensagem de erro', 'observacao', 'falha'],
@@ -308,10 +317,8 @@ function executarEnvio_(opcoes) {
       '". Confira o nome em CONFIG.ABA_PARCEIROS.');
   }
   const mapa = mapearColunas_(aba);
-  if (!mapa.nome || !mapa.email) {
-    throw new Error('Não reconheci as colunas de nome e e-mail na linha 1 da aba "' +
-      aba.getName() + '". Cabeçalhos aceitos: ' + ALIAS_COLUNAS.nome.join(', ') +
-      ' / ' + ALIAS_COLUNAS.email.join(', '));
+  if (!temColunasDeContato_(mapa)) {
+    throw new Error(erroDeCabecalho_(aba.getName()));
   }
 
   const parceiros = lerParceiros_();
@@ -619,9 +626,8 @@ function lerParceiros_() {
     throw new Error('Não encontrei a aba "' + CONFIG.ABA_PARCEIROS + '".');
   }
   const mapa = mapearColunas_(aba);
-  if (!mapa.nome || !mapa.email) {
-    throw new Error('Não reconheci as colunas de nome e e-mail na linha 1 da aba "' +
-      aba.getName() + '".');
+  if (!temColunasDeContato_(mapa)) {
+    throw new Error(erroDeCabecalho_(aba.getName()));
   }
   const ultimaLinha = aba.getLastRow();
   if (ultimaLinha < 2) return [];
@@ -630,7 +636,7 @@ function lerParceiros_() {
   const parceiros = [];
   valores.forEach(function (linha, indice) {
     const numero = indice + 2;
-    const nome = texto_(linha[mapa.nome - 1]);
+    const nome = nomeDaLinha_(linha, mapa);
     const email = texto_(linha[mapa.email - 1]);
     if (!nome && !email) return;
     parceiros.push({
@@ -642,6 +648,32 @@ function lerParceiros_() {
     });
   });
   return parceiros;
+}
+
+/** Precisa de e-mail e de pelo menos uma coluna de nome. */
+function temColunasDeContato_(mapa) {
+  return !!(mapa.email && (mapa.nome || mapa.nomeProprio || mapa.nomeArquivo));
+}
+
+function erroDeCabecalho_(nomeAba) {
+  return 'Não reconheci as colunas de nome e e-mail na linha 1 da aba "' + nomeAba + '". ' +
+    'Cabeçalhos aceitos: ' + ALIAS_COLUNAS.nome.join(', ') + ' (ou First Name + Last Name) ' +
+    '/ ' + ALIAS_COLUNAS.email.join(', ') + '.';
+}
+
+/**
+ * Monta o nome da linha. Na exportação do Google Contacts o nome vem dividido
+ * em "First Name" e "Last Name"; numa planilha comum vem numa coluna "Nome" só.
+ */
+function nomeDaLinha_(linha, mapa) {
+  const partes = [];
+  if (mapa.nomeProprio) partes.push(texto_(linha[mapa.nomeProprio - 1]));
+  if (mapa.sobrenome) partes.push(texto_(linha[mapa.sobrenome - 1]));
+  const composto = partes.filter(function (p) { return p.length > 0; }).join(' ');
+  if (composto) return composto;
+  if (mapa.nome) return texto_(linha[mapa.nome - 1]);
+  if (mapa.nomeArquivo) return texto_(linha[mapa.nomeArquivo - 1]);
+  return '';
 }
 
 function registrarEnvio_(aba, mapa, linha, status, observacao) {

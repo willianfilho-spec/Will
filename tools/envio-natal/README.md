@@ -43,6 +43,8 @@ mais estável para o que você precisa — e é ele que a UFMA já usa em planil
    de uma conta no navegador, abra uma janela anônima e entre só com a da DIOAC —
    assim não tem risco de o e-mail sair da conta pessoal.
 2. **Ter a planilha dos parceiros** com, no mínimo, duas colunas: nome e e-mail.
+   Se a lista veio num `.csv` (por exemplo, exportação do Google Contacts),
+   importe no Google: **Arquivo → Importar → Fazer upload → Importar dados**.
 
 ### Formato da planilha
 
@@ -68,6 +70,22 @@ Detalhes que importam:
   quem já está como `ENVIADO`.
 - Se a sua planilha já existir com outros cabeçalhos, não precisa refazer nada:
   o script só lê as colunas que reconhece.
+
+### Exportação do Google Contacts
+
+Se a lista veio do **contatos.google.com** (Exportar → Google CSV), pode usar
+como está — não precisa renomear nada. O script reconhece:
+
+| Coluna do Google Contacts | O que o script faz |
+|---|---|
+| `First Name` + `Last Name` | junta os dois e forma o nome |
+| `E-mail 1 - Value` | usa como endereço de envio |
+| `Organization Name` | vira a instituição (usada no texto) |
+| `File As` | alternativa, se não houver nome próprio |
+
+Os demais campos (telefone, aniversário, rótulos, segunda caixa postal) são
+ignorados. Se `Organization Name` estiver vazio, a mensagem usa "sua equipe" no
+lugar da instituição.
 
 ---
 
